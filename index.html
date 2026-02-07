@@ -1,0 +1,2777 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>PRIVATE APK — حدس عدد (نسخه نهایی)</title>
+<style>
+/* ———————————————————————————————
+   متغیرها و رنگ‌های پایه
+——————————————————————————————— */
+:root{
+  --bg:#000000;
+  --bg-blue:#00121f;
+  --bg-green:#00140f;
+  --bg-yellow:#1a1500;
+  --bg-red:#1f0000;
+
+  --panel:#0b0d14;
+  --panel2:#11131a;
+  --text:#e6f3ff;
+
+  --accent:#00f5ff;
+  --accent2:#00ff88;
+  --accent3:#ffdd55;
+  --accent4:#ff5555;
+
+  --warn:#ffdd55;
+  --danger:#ff3b3b;
+  --good:#32ff7e;
+
+  --shadow:0 12px 34px rgba(0,0,0,.5);
+  --borderA:rgba(0,245,255,.26);
+  --borderB:rgba(0,255,136,.22);
+  --borderC:rgba(255,85,85,.26);
+}
+
+/* ———————————————————————————————
+   مودال انتخاب زبان با دکمه‌های نئونی و خطوط متحرک
+——————————————————————————————— */
+.lang-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.98);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  backdrop-filter: blur(20px);
+  overflow: hidden;
+  animation: modalAppear 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes modalAppear {
+  0% { opacity: 0; transform: scale(0.8) rotate(-5deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+.lang-modal.hidden {
+  animation: modalDisappear 0.6s cubic-bezier(0.6, -0.28, 0.735, 0.045) forwards;
+}
+
+@keyframes modalDisappear {
+  0% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.2); display: none; }
+}
+
+/* خطوط متحرک پشت مودال */
+.lang-modal::before {
+  content: '';
+  position: absolute;
+  width: 300%;
+  height: 300%;
+  background: 
+    linear-gradient(90deg, transparent 50%, rgba(0,245,255,0.08) 50%),
+    linear-gradient(transparent 50%, rgba(0,255,136,0.08) 50%);
+  background-size: 80px 80px;
+  animation: langGridMove 15s linear infinite;
+  z-index: -1;
+  filter: hue-rotate(0deg);
+}
+
+@keyframes langGridMove {
+  0% { transform: translate(0, 0) rotate(0deg); filter: hue-rotate(0deg); }
+  50% { transform: translate(-40px, -40px) rotate(0.3deg); filter: hue-rotate(180deg); }
+  100% { transform: translate(0, 0) rotate(0deg); filter: hue-rotate(360deg); }
+}
+
+.lang-container {
+  background: linear-gradient(180deg, rgba(10,12,20,0.95), rgba(5,7,15,0.98));
+  border: 3px solid var(--accent);
+  border-radius: 30px;
+  padding: 50px 40px;
+  text-align: center;
+  max-width: 700px;
+  width: 90%;
+  box-shadow: 
+    0 30px 80px rgba(0,245,255,0.4),
+    0 0 150px rgba(0,255,136,0.3),
+    inset 0 0 80px rgba(0,245,255,0.15);
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(20px);
+  animation: containerFloat 6s ease-in-out infinite;
+}
+
+@keyframes containerFloat {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-15px) rotate(0.5deg); }
+}
+
+/* افکت نئونی دور کانتینر */
+.lang-container::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  right: -3px;
+  bottom: -3px;
+  background: linear-gradient(45deg, 
+    #00f5ff, #00ff88, #ff5555, #ff00ff, 
+    #00f5ff, #00ff88, #ff5555, #ff00ff);
+  background-size: 400% 400%;
+  border-radius: 33px;
+  z-index: -1;
+  filter: blur(15px);
+  opacity: 0.7;
+  animation: langBorderGlow 4s linear infinite, gradientMove 8s linear infinite;
+}
+
+@keyframes langBorderGlow {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+@keyframes gradientMove {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 400% 50%; }
+}
+
+.lang-title {
+  font-size: 38px;
+  margin-bottom: 40px;
+  background: linear-gradient(90deg, 
+    #00f5ff, #00ff88, #ff5555, #ff00ff, 
+    #00f5ff, #00ff88, #ff5555, #ff00ff);
+  background-size: 400% 400%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 900;
+  text-shadow: 0 0 30px rgba(0,245,255,0.7);
+  letter-spacing: 1px;
+  animation: titleGradient 6s linear infinite;
+}
+
+@keyframes titleGradient {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 400% 50%; }
+}
+
+.lang-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 25px;
+  margin: 40px 0;
+}
+
+@media (max-width: 600px) {
+  .lang-buttons {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* دکمه‌های نئونی برای زبان */
+.lang-btn-neon {
+  position: relative;
+  border: none;
+  border-radius: 20px;
+  padding: 25px 20px;
+  font-size: 22px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #001316;
+  background: linear-gradient(135deg, 
+    #00f5ff 0%, #00ff88 25%, #ff5555 50%, #ff00ff 75%, #00f5ff 100%);
+  background-size: 400% 400%;
+  box-shadow: 
+    0 15px 40px rgba(0,245,255,0.4),
+    0 0 30px rgba(0,255,136,0.3),
+    inset 0 0 20px rgba(255,255,255,0.1);
+  overflow: hidden;
+  z-index: 1;
+  animation: btnGradient 8s linear infinite;
+}
+
+@keyframes btnGradient {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 400% 50%; }
+}
+
+/* افکت هاله نور */
+.lang-btn-neon::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  right: -8px;
+  bottom: -8px;
+  background: linear-gradient(45deg, 
+    #00f5ff, #00ff88, #ff5555, #ff00ff, 
+    #00f5ff, #00ff88, #ff5555, #ff00ff);
+  background-size: 400% 400%;
+  border-radius: 28px;
+  z-index: -1;
+  filter: blur(20px);
+  opacity: 0.7;
+  animation: btnPulse 3s infinite, gradientMove 6s linear infinite;
+}
+
+@keyframes btnPulse {
+  0%, 100% { opacity: 0.7; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.05); }
+}
+
+/* خطوط متحرک روی دکمه */
+.lang-btn-neon::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -150%;
+  width: 150%;
+  height: 100%;
+  background: linear-gradient(90deg, 
+    transparent, 
+    rgba(255,255,255,0.4), 
+    rgba(255,255,255,0.8), 
+    rgba(255,255,255,0.4), 
+    transparent);
+  transition: left 0.8s ease;
+  transform: skewX(-15deg);
+}
+
+.lang-btn-neon:hover::after {
+  left: 150%;
+}
+
+.lang-btn-neon:hover {
+  transform: translateY(-8px) scale(1.08);
+  box-shadow: 
+    0 25px 60px rgba(0,245,255,0.5),
+    0 0 50px rgba(0,255,136,0.4),
+    inset 0 0 30px rgba(255,255,255,0.2);
+}
+
+.lang-btn-neon:active {
+  transform: translateY(0) scale(1);
+  transition: transform 0.1s ease;
+}
+
+.lang-btn-neon .flag {
+  font-size: 44px;
+  filter: drop-shadow(0 0 15px rgba(255,255,255,0.7));
+  animation: flagFloat 4s ease-in-out infinite;
+}
+
+@keyframes flagFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-5px) rotate(2deg); }
+}
+
+.lang-btn-neon .lang-name {
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+
+/* رنگ‌های مختلف برای دکمه‌های زبان */
+.lang-btn-neon.english {
+  background: linear-gradient(135deg, #00f5ff 0%, #0077ff 50%, #00f5ff 100%);
+  background-size: 200% 200%;
+}
+
+.lang-btn-neon.persian {
+  background: linear-gradient(135deg, #ff5555 0%, #ff00aa 50%, #ff5555 100%);
+  background-size: 200% 200%;
+}
+
+.lang-btn-neon.arabic {
+  background: linear-gradient(135deg, #00ff88 0%, #00aa55 50%, #00ff88 100%);
+  background-size: 200% 200%;
+}
+
+.lang-btn-neon.russian {
+  background: linear-gradient(135deg, #5555ff 0%, #aa00ff 50%, #5555ff 100%);
+  background-size: 200% 200%;
+}
+
+.lang-btn-neon.japanese {
+  background: linear-gradient(135deg, #ff5555 0%, #ffaa00 50%, #ff5555 100%);
+  background-size: 200% 200%;
+}
+
+.lang-note {
+  margin-top: 35px;
+  opacity: 0.9;
+  font-size: 16px;
+  color: #a8ffea;
+  line-height: 1.8;
+  padding: 15px;
+  background: rgba(0,0,0,0.4);
+  border-radius: 12px;
+  border: 1px solid rgba(0,245,255,0.3);
+  animation: notePulse 3s ease-in-out infinite;
+}
+
+@keyframes notePulse {
+  0%, 100% { opacity: 0.9; }
+  50% { opacity: 1; }
+}
+
+/* ———————————————————————————————
+   انیمیشن‌های دکمه‌های اصلی بازی
+——————————————————————————————— */
+@keyframes heartBeat {
+  0% { transform: scale(1); filter: brightness(1); }
+  25% { transform: scale(1.3) rotate(5deg); filter: brightness(1.5); }
+  50% { transform: scale(1.5) rotate(-5deg); filter: brightness(2); }
+  75% { transform: scale(1.3) rotate(5deg); filter: brightness(1.5); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+
+@keyframes guessPulse {
+  0% { 
+    box-shadow: 0 8px 22px rgba(0,255,180,.25),
+                0 0 30px rgba(0,255,136,0.2);
+  }
+  50% { 
+    box-shadow: 0 8px 40px rgba(0,255,180,.6),
+                0 0 60px rgba(0,255,136,0.4);
+  }
+  100% { 
+    box-shadow: 0 8px 22px rgba(0,255,180,.25),
+                0 0 30px rgba(0,255,136,0.2);
+  }
+}
+
+@keyframes buyShake {
+  0% { transform: translateX(0) rotate(0deg); }
+  20% { transform: translateX(-8px) rotate(-8deg); }
+  40% { transform: translateX(8px) rotate(8deg); }
+  60% { transform: translateX(-8px) rotate(-8deg); }
+  80% { transform: translateX(8px) rotate(8deg); }
+  100% { transform: translateX(0) rotate(0deg); }
+}
+
+@keyframes settingsSpin {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.1); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+@keyframes restartFlip {
+  0% { transform: rotateY(0deg) scale(1); }
+  50% { transform: rotateY(180deg) scale(1.1); }
+  100% { transform: rotateY(360deg) scale(1); }
+}
+
+@keyframes menuSlide {
+  0% { transform: translateX(0) scale(1); }
+  50% { transform: translateX(10px) scale(1.05); }
+  100% { transform: translateX(0) scale(1); }
+}
+
+@keyframes bonusGlow {
+  0% { 
+    box-shadow: 0 0 10px #ff5555,
+                inset 0 0 10px rgba(255,85,85,0.3);
+  }
+  50% { 
+    box-shadow: 0 0 30px #ff5555,
+                0 0 50px rgba(255,85,85,0.5),
+                inset 0 0 20px rgba(255,85,85,0.5);
+  }
+  100% { 
+    box-shadow: 0 0 10px #ff5555,
+                inset 0 0 10px rgba(255,85,85,0.3);
+  }
+}
+
+@keyframes successBounce {
+  0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-20px); }
+  60% { transform: translateY(-10px); }
+}
+
+@keyframes btnPulseUniversal {
+  0% { transform: scale(1); box-shadow: 0 8px 22px rgba(0,255,180,.25); }
+  50% { transform: scale(1.08); box-shadow: 0 12px 32px rgba(0,255,180,.4); }
+  100% { transform: scale(1); box-shadow: 0 8px 22px rgba(0,255,180,.25); }
+}
+
+@keyframes btnColorShift {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 400% 50%; }
+}
+
+@keyframes float {
+  0% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(2deg); }
+  100% { transform: translateY(0px) rotate(0deg); }
+}
+
+@keyframes glowPulse {
+  0% { box-shadow: 0 0 10px rgba(0,245,255,0.5); }
+  50% { box-shadow: 0 0 30px rgba(0,245,255,0.9), 0 0 50px rgba(0,255,136,0.5); }
+  100% { box-shadow: 0 0 10px rgba(0,245,255,0.5); }
+}
+
+@keyframes slideInRight {
+  from { transform: translateX(100px) scale(0.8); opacity: 0; }
+  to { transform: translateX(0) scale(1); opacity: 1; }
+}
+
+@keyframes slideInLeft {
+  from { transform: translateX(-100px) scale(0.8); opacity: 0; }
+  to { transform: translateX(0) scale(1); opacity: 1; }
+}
+
+@keyframes fadeInUp {
+  from { transform: translateY(40px) scale(0.9); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+@keyframes rotate3D {
+  0% { transform: perspective(1000px) rotateY(0deg) rotateX(0deg); }
+  25% { transform: perspective(1000px) rotateY(10deg) rotateX(5deg); }
+  50% { transform: perspective(1000px) rotateY(0deg) rotateX(10deg); }
+  75% { transform: perspective(1000px) rotateY(-10deg) rotateX(5deg); }
+  100% { transform: perspective(1000px) rotateY(0deg) rotateX(0deg); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+  20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+
+@keyframes ripple {
+  0% { transform: scale(0); opacity: 1; }
+  100% { transform: scale(4); opacity: 0; }
+}
+
+@keyframes neonFlicker {
+  0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+    opacity: 1;
+  }
+  20%, 24%, 55% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes particleMove {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translate(var(--tx), var(--ty)) rotate(var(--tr)); opacity: 0; }
+}
+
+.heart-beat-animation {
+  animation: heartBeat 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.guess-pulse-animation {
+  animation: guessPulse 0.8s ease;
+}
+
+.buy-shake-animation {
+  animation: buyShake 0.6s ease;
+}
+
+.settings-spin-animation {
+  animation: settingsSpin 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.restart-flip-animation {
+  animation: restartFlip 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.menu-slide-animation {
+  animation: menuSlide 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.bonus-glow-animation {
+  animation: bonusGlow 1.5s ease;
+}
+
+.success-bounce-animation {
+  animation: successBounce 1.2s ease;
+}
+
+.btn-animate {
+  animation: btnPulseUniversal 0.4s ease;
+}
+
+.float-animation {
+  animation: float 4s ease-in-out infinite;
+}
+
+.glow-animation {
+  animation: glowPulse 2s infinite;
+}
+
+.slide-in-right {
+  animation: slideInRight 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.slide-in-left {
+  animation: slideInLeft 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.fade-in-up {
+  animation: fadeInUp 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.rotate-3d {
+  animation: rotate3D 8s ease-in-out infinite;
+}
+
+.shake-animation {
+  animation: shake 0.8s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+.neon-flicker {
+  animation: neonFlicker 1.5s infinite;
+}
+
+/* ———————————————————————————————
+   پایه و پس‌زمینه‌های مختلف
+——————————————————————————————— */
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{
+  margin:0;color:var(--text);
+  font-family:Vazirmatn, IRANSans, 'Segoe UI', Roboto, 'Noto Sans Arabic', 'Noto Sans', 'Noto Sans JP', sans-serif;
+  overflow-y:auto; overflow-x:hidden;
+  background-color: var(--bg);
+  transition: background-color 800ms ease, background-image 800ms ease;
+}
+
+/* حالت‌های مختلف پس‌زمینه (از تنظیمات) */
+body.bg-neon-dark{
+  background-color:#020617;
+  background-image:radial-gradient(circle at top,#020617,#000000);
+}
+body.bg-neon-white{
+  background-color:#f9fafb;
+  background-image:radial-gradient(circle at top,#e5f2ff,#ffffff);
+  color:#020617;
+}
+body.bg-galaxy{
+  background-color:#020014;
+  background-image:
+    radial-gradient(circle at 10% 20%,rgba(56,189,248,.45),transparent 55%),
+    radial-gradient(circle at 80% 10%,rgba(244,114,182,.45),transparent 55%),
+    radial-gradient(circle at 50% 80%,rgba(52,211,153,.45),transparent 55%),
+    radial-gradient(circle at 0% 100%,rgba(59,130,246,.35),transparent 55%),
+    radial-gradient(circle at 100% 0%,rgba(255,85,85,.35),transparent 55%);
+}
+body.bg-3d{
+  background-color:#020617;
+  background-image:
+    linear-gradient(135deg,rgba(15,23,42,1) 0%,rgba(15,23,42,.4) 40%,rgba(15,23,42,1) 100%),
+    radial-gradient(circle at 0% 0%,rgba(56,189,248,.35),transparent 55%),
+    radial-gradient(circle at 100% 100%,rgba(34,197,94,.35),transparent 55%),
+    radial-gradient(circle at 50% 50%,rgba(139,92,246,.25),transparent 55%);
+}
+
+/* ———————————————————————————————
+   هدر
+——————————————————————————————— */
+.header{
+  position:sticky;top:0;left:0;right:0;z-index:6;text-align:center;
+  padding:12px 0; backdrop-filter:blur(15px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 25px;
+  background: rgba(10,12,20,0.7);
+  border-bottom: 2px solid rgba(0,245,255,0.3);
+}
+
+.logo{
+  display:inline-block;padding:10px 20px;border-radius:16px;
+  font-weight:900;letter-spacing:1px;font-size:32px;
+  background:linear-gradient(90deg,#00f5ff,#00ff88,#ff5555,#ff00ff,#00f5ff);
+  background-size: 400% 400%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 0 25px rgba(0,245,255,0.7), 0 0 40px rgba(255,85,85,0.5);
+  filter:drop-shadow(0 8px 20px rgba(0,0,0,0.5));
+  user-select:none;
+  animation: logoGlow 6s linear infinite;
+}
+
+@keyframes logoGlow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 400% 50%; }
+}
+
+.language-switcher {
+  position: relative;
+}
+
+.lang-current {
+  padding: 10px 18px;
+  background: rgba(0,245,255,0.15);
+  border: 2px solid var(--borderA);
+  border-radius: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  transition: all 0.3s ease;
+  animation: neonFlicker 3s infinite;
+}
+
+.lang-current:hover {
+  background: rgba(0,245,255,0.25);
+  transform: translateY(-3px);
+}
+
+.lang-flag {
+  font-size: 24px;
+  filter: drop-shadow(0 0 8px rgba(0,245,255,0.7));
+}
+
+/* ———————————————————————————————
+   بوم پس‌زمینه متحرک
+——————————————————————————————— */
+#bg{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+}
+
+/* ———————————————————————————————
+   کانتینر
+——————————————————————————————— */
+.wrap{
+  position:relative;z-index:2;
+  display:flex;gap:25px;align-items:flex-start;justify-content:center;
+  padding:15px 25px 50px;
+  width:100%;
+}
+
+/* ———————————————————————————————
+   پنل‌ها
+——————————————————————————————— */
+.panel{
+  flex:2;min-width:320px;max-width:900px;
+  background:linear-gradient(180deg,rgba(10,12,20,0.75),rgba(10,12,20,0.5));
+  border:2px solid var(--borderA);
+  border-radius:22px;padding:22px;
+  box-shadow:var(--shadow);backdrop-filter:blur(10px);
+  transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.sidebar{
+  flex:1;min-width:280px;max-width:420px;
+  background:linear-gradient(180deg,rgba(12,14,22,0.75),rgba(12,14,22,0.5));
+  border:2px solid var(--borderB);
+  border-radius:22px;padding:18px;
+  box-shadow:var(--shadow);backdrop-filter:blur(10px);
+  transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.panel:hover, .sidebar:hover {
+  transform: translateY(-5px);
+}
+
+/* ———————————————————————————————
+   نوار بالا و قلب‌ها (با انیمیشن)
+——————————————————————————————— */
+.topbar{
+  display:flex;align-items:center;gap:15px;justify-content:space-between;margin-bottom:15px
+}
+.hearts{
+  display:flex;gap:8px;flex-wrap:wrap;align-items:center;
+  max-width:100%;
+}
+@keyframes heartPop{
+  0%{transform:scale(.3) rotate(-30deg);opacity:0;}
+  60%{transform:scale(1.4) rotate(10deg);opacity:1;}
+  100%{transform:scale(1) rotate(0deg);opacity:1;}
+}
+@keyframes heartFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+.heart{
+  font-size:26px;
+  filter:drop-shadow(0 4px 8px rgba(255,85,85,0.6));
+  transition:transform .2s ease, opacity .2s ease;
+  animation:heartPop .4s ease, heartFloat 3s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.1s);
+}
+.infoText{opacity:.9;font-size:14px; font-weight: 600;}
+/* ———————————————————————————————
+   دکمه‌های نئونی
+——————————————————————————————— */
+.btn{
+  position:relative;border:none;border-radius:16px;cursor:pointer;
+  padding:12px 18px;font-weight:800;
+  color:#001316;letter-spacing:.5px;
+  background:linear-gradient(90deg,#00f5ff 0%,#00ff88 25%,#ff5555 50%,#ff00ff 75%,#00f5ff 100%);
+  background-size: 400% 400%;
+  box-shadow:0 10px 30px rgba(0,255,180,.3);
+  transition:transform .15s ease, filter .15s ease, box-shadow .15s ease;
+  user-select:none;
+  animation: btnColorShift 8s linear infinite;
+  overflow: hidden;
+}
+.btn::before{
+  content:"";position:absolute;inset:-3px;border-radius:19px;
+  background:conic-gradient(from 180deg,#00f5ff,#00ff88,#ff5555,#ff00ff,#00f5ff);
+  filter:blur(15px);opacity:.5;z-index:-1;
+  animation: gradientMove 6s linear infinite;
+}
+.btn::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  transform: translate(-50%, -50%);
+  transition: width 0.5s, height 0.5s;
+}
+.btn:active::after {
+  width: 200px;
+  height: 200px;
+}
+.btn:hover{transform:translateY(-4px) scale(1.05);filter:saturate(1.3); box-shadow:0 15px 40px rgba(0,255,180,.5);}
+.btn:active{transform:translateY(0) scale(0.98);}
+.btn:disabled{opacity:.6;cursor:not-allowed;filter:grayscale(.5); animation: none;}
+
+.btn-buy{
+  padding:10px 16px;border-radius:14px;font-size:14px;
+  background:linear-gradient(90deg,#ff7f50,#ffdd55,#ff7f50);
+  background-size: 200% 200%;
+  box-shadow:0 8px 25px rgba(255,140,0,.4);
+  color:#2b1700;letter-spacing:.3px;
+  animation: buyGradient 4s linear infinite;
+}
+@keyframes buyGradient {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+.btn-guess{
+  height:70px;font-size:26px;border-radius:16px;margin-top:15px;
+  background:linear-gradient(90deg,#00f5ff,#00ff88,#00f5ff);
+  background-size: 200% 200%;
+  color:#001316;
+  animation: guessGradient 4s linear infinite;
+}
+@keyframes guessGradient {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+.btn-settings{font-size:14px;margin-top:15px}
+.btn-restart{
+  background:linear-gradient(90deg,#ff6bd6,#ffdd55,#ff6bd6);
+  background-size: 200% 200%;
+  color:#251000;border-radius:14px;padding:12px 18px;
+  animation: restartGradient 4s linear infinite;
+}
+@keyframes restartGradient {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+/* ———————————————————————————————
+   ورودی و شمارنده
+——————————————————————————————— */
+.inputRow{margin-top:15px;display:grid;grid-template-columns:1fr;gap:15px}
+.inputRow input[type="number"]{
+  height:60px;border-radius:14px;border:2px solid var(--borderA);
+  background:rgba(16,18,26,.8);color:var(--text);
+  padding:0 18px;font-size:20px;outline:none;
+  box-shadow:inset 0 0 25px rgba(0,255,136,.1),
+             0 0 20px rgba(0,245,255,.2);
+  transition: all 0.3s ease;
+}
+.inputRow input[type="number"]:focus {
+  border-color: var(--accent2);
+  box-shadow:inset 0 0 30px rgba(0,255,136,.2),
+             0 0 30px rgba(0,245,255,.3);
+  transform: translateY(-2px);
+}
+.guessBadge{
+  display:inline-block;margin-right:10px;padding:6px 14px;border-radius:999px;
+  background:rgba(0,245,255,.2);color:var(--accent);font-size:14px;
+  border: 1px solid rgba(0,245,255,0.4);
+  animation: neonFlicker 3s infinite;
+}
+
+/* ———————————————————————————————
+   وضعیت پیام‌ها
+——————————————————————————————— */
+.status{
+  margin-top:15px;padding:15px;border-radius:14px;min-height:60px;
+  background:rgba(255,255,255,.08);border:2px dashed rgba(255,255,255,.25);
+  line-height:1.8; font-size: 16px;
+  transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.status.good{
+  background:rgba(50,255,126,.15);
+  border-color:rgba(50,255,126,.5);
+  color:var(--good);
+  box-shadow: 0 0 30px rgba(50,255,126,.3);
+}
+.status.bad{
+  background:rgba(255,59,59,.15);
+  border-color:rgba(255,59,59,.5);
+  color:var(--danger);
+  box-shadow: 0 0 30px rgba(255,59,59,.3);
+}
+.status.warn{
+  background:rgba(255,221,85,.2);
+  border-color:rgba(255,221,85,.5);
+  color:#d29b00;
+  box-shadow: 0 0 30px rgba(255,221,85,.3);
+}
+
+/* ———————————————————————————————
+   تنظیمات
+——————————————————————————————— */
+.settingsCard{
+  display:none;margin-top:15px;padding:15px;border-radius:16px;
+  background:rgba(18,20,28,.8);border:2px solid var(--borderB);
+  box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+}
+.settingsCard h4{margin:0 0 10px 0;font-size:18px;color:#a8ffea; text-shadow: 0 0 10px rgba(168,255,234,0.5);}
+.settingsCard p{margin:6px 0;color:#cfeef6; font-size: 14px;}
+.settingsRow{display:flex;gap:10px;margin-top:10px}
+.settingsRow input{
+  flex:1;height:48px;border-radius:12px;border:2px solid var(--borderA);
+  background:rgba(12,14,22,.7);color:var(--text);padding:0 15px;
+  transition: all 0.3s ease;
+}
+.settingsRow input:focus {
+  border-color: var(--accent2);
+  box-shadow: 0 0 20px rgba(0,255,136,0.3);
+}
+.settingsRow button{padding:12px 18px;border-radius:12px}
+
+/* ———————————————————————————————
+   امتیاز و شروع دوباره
+——————————————————————————————— */
+.final{
+  display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:15px
+}
+.scoreBox{
+  padding:12px 15px;border-radius:14px;background:rgba(255,255,255,.08);
+  border:2px solid rgba(255,255,255,.25);min-height:52px;
+  font-size: 16px;
+}
+
+/* ———————————————————————————————
+   سایدبار
+——————————————————————————————— */
+.sidebar h3{
+  margin:0 0 15px 0;font-size:18px;font-weight:900;color:#a8ffea;letter-spacing:.5px;
+  text-shadow: 0 0 10px rgba(168,255,234,0.5);
+}
+.guessList{
+  list-style:none;margin:0;padding:0;max-height:50vh;overflow:auto;
+  border:2px solid var(--borderA);border-radius:14px;background:rgba(255,255,255,.06)
+}
+.guessList li{
+  padding:10px 12px;border-bottom:2px dashed rgba(255,255,255,.15);
+  display:flex;align-items:center;justify-content:space-between;
+  transition: all 0.3s ease;
+}
+.guessList li:hover {
+  background: rgba(255,255,255,.1);
+  transform: translateX(5px);
+}
+.guessList li:last-child{border-bottom:none}
+.guessMeta{display:flex;gap:10px;align-items:center}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px; font-weight: 700;}
+.badge-high{background:rgba(255,99,132,.3);color:#ff6384; border: 1px solid rgba(255,99,132,0.5);}
+.badge-low{background:rgba(54,162,235,.3);color:#36a2eb; border: 1px solid rgba(54,162,235,0.5);}
+.badge-ok{background:rgba(75,192,192,.3);color:#4bc0c0; border: 1px solid rgba(75,192,192,0.5);}
+.badge-warn{background:rgba(255,221,85,.3);color:#d29b00; border: 1px solid rgba(255,221,85,0.5);}
+.badge-red-card{background:rgba(255,59,59,.4);color:#ff3b3b; border: 1px solid rgba(255,59,59,0.6);}
+
+.countBox{
+  margin-top:15px;padding:10px 12px;border-radius:14px;
+  background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.25);
+  font-size: 14px;
+}
+
+.menu{margin-top:18px;display:grid;gap:12px}
+.menuGroupTitle{opacity:.9;font-size:13px;margin-top:8px; font-weight: 600;}
+.menuBtn{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 16px;border-radius:14px;cursor:pointer;
+  color:#cfeef6;background:linear-gradient(180deg,rgba(14,16,24,.85),rgba(14,16,24,.7));
+  border:2px solid var(--borderB);
+  box-shadow:0 8px 25px rgba(0,0,0,.4);transition:.2s cubic-bezier(0.175, 0.885, 0.32, 1.275)
+}
+.menuBtn:hover{
+  transform:translateY(-4px) scale(1.02);
+  border-color: var(--accent);
+  box-shadow:0 12px 35px rgba(0,0,0,.5),
+             0 0 30px rgba(0,245,255,0.2);
+}
+.menuIcon{
+  width:0;height:0;border-top:8px solid transparent;border-bottom:8px solid transparent;border-right:14px solid #00ff88;
+  filter:drop-shadow(0 0 8px rgba(0,255,136,.8))
+}
+.menuText{font-weight:800;letter-spacing:.5px; font-size: 14px;}
+
+/* ———————————————————————————————
+   اسکرول‌بار سفارشی
+——————————————————————————————— */
+.sidebar .guessList::-webkit-scrollbar{width:12px}
+.sidebar .guessList::-webkit-scrollbar-track{
+  background:rgba(0,0,0,0.2);border-radius:10px
+}
+.sidebar .guessList::-webkit-scrollbar-thumb{
+  background:linear-gradient(180deg,#00f5ff,#00ff88,#ff5555,#ff00ff);
+  border-radius:10px;
+  border: 2px solid rgba(0,0,0,0.2);
+}
+
+/* ———————————————————————————————
+   ریسپانسیو
+——————————————————————————————— */
+@media(max-width:960px){
+  .wrap{flex-direction:column;align-items:stretch}
+}
+
+/* ———————————————————————————————
+   افکت‌های ذرات
+——————————————————————————————— */
+.particle {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 50%;
+  z-index: 1;
+}
+
+/* ———————————————————————————————
+   انیمیشن‌های ورود صفحه
+——————————————————————————————— */
+@keyframes pageLoad {
+  0% { opacity: 0; transform: translateY(50px) scale(0.9); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.page-load {
+  animation: pageLoad 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+/* ———————————————————————————————
+   ریپل افکت برای کلیک‌ها
+——————————————————————————————— */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+  transform: scale(0);
+  animation: ripple 0.6s linear;
+  pointer-events: none;
+}
+
+/* ———————————————————————————————
+   استایل برای حالت‌های مختلف پس‌زمینه
+——————————————————————————————— */
+.bg-particle {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+</style>
+</head>
+<body class="bg-neon-dark" dir="rtl">
+<!-- مودال انتخاب زبان با دکمه‌های نئونی -->
+<div class="lang-modal" id="langModal">
+  <div class="lang-container">
+    <div class="lang-title float-animation">Choose Language / اختر اللغة / Выберите язык / 言語を選択 / انتخاب زبان</div>
+    <div class="lang-buttons">
+      <button class="lang-btn-neon english" id="langEnglish">
+        <span class="flag">🇺🇸</span>
+        <span class="lang-name">English</span>
+      </button>
+      <button class="lang-btn-neon persian" id="langPersian">
+        <span class="flag">🇮🇷</span>
+        <span class="lang-name">فارسی (Persian)</span>
+      </button>
+      <button class="lang-btn-neon arabic" id="langArabic">
+        <span class="flag">🇸🇦</span>
+        <span class="lang-name">العربية (Arabic)</span>
+      </button>
+      <button class="lang-btn-neon russian" id="langRussian">
+        <span class="flag">🇷🇺</span>
+        <span class="lang-name">Русский (Russian)</span>
+      </button>
+      <button class="lang-btn-neon japanese" id="langJapanese">
+        <span class="flag">🇯🇵</span>
+        <span class="lang-name">日本語 (Japanese)</span>
+      </button>
+    </div>
+    <div class="lang-note">You can change language later from settings / يمكنك تغيير اللغة لاحقًا من الإعدادات / Вы можете изменить язык позже в настройках / 設定から後で言語を変更できます / میتوانید بعداً از تنظیمات زبان را تغییر دهید</div>
+  </div>
+</div>
+
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="bg-particle" id="bgParticle"></div>
+
+<div class="header">
+  <div class="logo">PRIVATE APK</div>
+  <div class="language-switcher" style="display:none;" id="langSwitcher">
+    <div class="lang-current" id="currentLang">
+      <span class="lang-flag">🇮🇷</span>
+      <span id="langText">فارسی</span>
+    </div>
+  </div>
+</div>
+<div class="wrap">
+  <div class="panel" aria-label="پنل بازی حدس عدد">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:15px">
+        <div class="hearts" id="hearts" aria-label="قلب‌ها"></div>
+        <span class="infoText" id="heartsLabel">❤️ فرصت‌هایت</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="btn btn-buy" id="buyBtn" aria-label="خرید قلب">🛒 <span id="buyBtnText">خرید قلب</span></button>
+        <span class="infoText" id="buyLimitText">حداکثر ۲ بار (حتی وقتی قلب‌ها کامل‌اند)</span>
+      </div>
+    </div>
+
+    <div class="inputRow">
+      <input type="number" id="guessInput" placeholder="عدد بین ۱ تا ۲۵۰۰" inputmode="numeric" aria-label="ورودی حدس عدد" />
+      <button class="btn btn-guess" id="guessBtn" aria-label="ارسال حدس">
+        🎯 <span id="guessBtnText">حدس بزن</span>
+        <span class="guessBadge"><span id="guessBadgeText">حدس‌ها:</span> <span id="guessCount">0</span></span>
+      </button>
+    </div>
+
+    <div id="status" class="status" aria-live="polite" data-i18n="initialMessage">برای شروع، یک عدد حدس بزن.</div>
+
+    <button class="btn btn-settings" id="settingsBtn" aria-expanded="false">⚙️ <span id="settingsBtnText">تنظیمات</span></button>
+    <div class="settingsCard" id="settingsCard" aria-hidden="true">
+      <h4 id="aboutGameTitle">درباره بازی</h4>
+      <p id="aboutGameText1">بازی ساخته شده توسط پارسا مجرد</p>
+      <p id="aboutGameText2">ایده پردازی توسط همکلاسی عزیزم حسین گلزاری</p>
+
+      <h4 style="margin-top:15px;" id="bonusCodeTitle">کد جایزه</h4>
+      <div class="settingsRow">
+        <input type="text" id="bonusCode" placeholder="کد جایزه را وارد کن..." aria-label="ورودی کد جایزه" data-i18n-ph="bonusCodePlaceholder" />
+        <button class="btn" id="bonusBtn" data-i18n="bonusBtn">بررسی کد</button>
+      </div>
+      <p style="margin-top:8px;color:#9bd1ff" id="bonusHint">کد «parsa» صفحه را قرمز می‌کند، «reset» به حالت عادی برمی‌گرداند.</p>
+
+      <h4 style="margin-top:15px;" id="rangeTitle">حداقل و حداکثر عدد مجاز</h4>
+      <div class="settingsRow">
+        <input type="number" id="minInput" placeholder="حداقل (پیش‌فرض 1)" data-i18n-ph="minPlaceholder" />
+        <input type="number" id="maxInput" placeholder="حداکثر (پیش‌فرض 2500)" data-i18n-ph="maxPlaceholder" />
+        <button class="btn" id="rangeBtn" data-i18n="rangeBtn">ثبت بازه</button>
+      </div>
+
+      <h4 style="margin-top:15px;" id="scoreTitle">امتیاز جاری</h4>
+      <div class="settingsRow">
+        <input type="text" id="scoreView" readonly value="0" />
+        <button class="btn" id="resetScoreBtn" data-i18n="resetScoreBtn">ریست امتیاز</button>
+      </div>
+      
+      <h4 style="margin-top:15px;" id="languageTitle">زبان</h4>
+      <div class="settingsRow">
+        <select id="languageSelect" style="flex:1;height:48px;border-radius:12px;border:2px solid var(--borderA);background:rgba(12,14,22,.7);color:var(--text);padding:0 15px">
+          <option value="fa">فارسی (Persian)</option>
+          <option value="en">English</option>
+          <option value="ar">العربية (Arabic)</option>
+          <option value="ru">Русский (Russian)</option>
+          <option value="ja">日本語 (Japanese)</option>
+        </select>
+        <button class="btn" id="applyLanguageBtn" data-i18n="applyLanguageBtn">اعمال زبان</button>
+      </div>
+    </div>
+
+    <div class="final">
+      <div class="scoreBox" id="finalScore" data-i18n="finalScoreDefault">امتیاز نهایی پس از پایان بازی نمایش داده می‌شود.</div>
+      <button class="btn btn-restart" id="restartBtn" style="display:none;">🔁 <span id="restartBtnText">شروع دوباره</span></button>
+    </div>
+
+    <div style="height:150px"></div>
+  </div>
+
+  <div class="sidebar" aria-label="سایدبار لیست حدس‌ها">
+    <h3 id="guessListTitle">لیست حدس‌ها</h3>
+    <ul class="guessList" id="guessList" aria-live="polite"></ul>
+    <div class="countBox"><span id="guessCountLabel">تعداد حدس‌ها:</span> <strong id="sideGuessCount">0</strong></div>
+
+    <div class="menu">
+      <div class="menuGroupTitle" id="lineColorTitle">رنگ خطوط متحرک (شبکه):</div>
+      <div class="menuBtn" id="lineBlueBtn"><span class="menuIcon"></span><span class="menuText">آبی</span></div>
+      <div class="menuBtn" id="lineGreenBtn"><span class="menuIcon"></span><span class="menuText">سبز</span></div>
+      <div class="menuBtn" id="lineYellowBtn"><span class="menuIcon"></span><span class="menuText">زرد</span></div>
+      <div class="menuBtn" id="lineRedBtn"><span class="menuIcon" style="border-right-color:#ff5555"></span><span class="menuText">قرمز</span></div>
+
+      <div class="menuGroupTitle" id="bgStyleTitle">نوع پس‌زمینه:</div>
+      <div class="menuBtn" id="bgStyleNeonDark"><span class="menuIcon"></span><span class="menuText">نئونی تیره + نودها</span></div>
+      <div class="menuBtn" id="bgStyleNeonWhite"><span class="menuIcon"></span><span class="menuText">نئونی سفید + نودها</span></div>
+      <div class="menuBtn" id="bgStyleGalaxy"><span class="menuIcon"></span><span class="menuText">کهکشانی</span></div>
+      <div class="menuBtn" id="bgStyle3D"><span class="menuIcon"></span><span class="menuText">سه‌بعدی</span></div>
+
+      <div class="menuGroupTitle" id="toolsTitle">ابزارها:</div>
+      <div class="menuBtn" id="cycleLinesBtn"><span class="menuIcon"></span><span class="menuText">🎨 چرخه نرم رنگ خطوط</span></div>
+      <div class="menuBtn" id="hintBtn"><span class="menuIcon"></span><span class="menuText">💡 راهنمایی</span></div>
+      <div class="menuBtn" id="clearListBtn"><span class="menuIcon"></span><span class="menuText">🧹 پاک کردن لیست حدس‌ها</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== سیستم ترجمه ====================
+let currentLanguage = 'fa';
+const translations = {
+  fa: {
+    heartsLabel: "❤️ فرصت‌هایت",
+    buyBtnText: "خرید قلب",
+    buyLimitText: "حداکثر ۲ بار (حتی وقتی قلب‌ها کامل‌اند)",
+    guessBtnText: "حدس بزن",
+    guessBadgeText: "حدس‌ها:",
+    initialMessage: "برای شروع، یک عدد حدس بزن.",
+    settingsBtnText: "تنظیمات",
+    aboutGameTitle: "درباره بازی",
+    aboutGameText1: "بازی ساخته شده توسط پارسا مجرد",
+    aboutGameText2: "ایده پردازی توسط همکلاسی عزیزم حسین گلزاری",
+    bonusCodeTitle: "کد جایزه",
+    bonusCodePlaceholder: "کد جایزه را وارد کن...",
+    bonusBtn: "بررسی کد",
+    bonusHint: "کد «parsa» صفحه را قرمز می‌کند، «reset» به حالت عادی برمی‌گرداند.",
+    rangeTitle: "حداقل و حداکثر عدد مجاز",
+    minPlaceholder: "حداقل (پیش‌فرض 1)",
+    maxPlaceholder: "حداکثر (پیش‌فرض 2500)",
+    rangeBtn: "ثبت بازه",
+    scoreTitle: "امتیاز جاری",
+    resetScoreBtn: "ریست امتیاز",
+    languageTitle: "زبان",
+    applyLanguageBtn: "اعمال زبان",
+    finalScoreDefault: "امتیاز نهایی پس از پایان بازی نمایش داده می‌شود.",
+    restartBtnText: "شروع دوباره",
+    guessListTitle: "لیست حدس‌ها",
+    guessCountLabel: "تعداد حدس‌ها:",
+    lineColorTitle: "رنگ خطوط متحرک (شبکه):",
+    bgStyleTitle: "نوع پس‌زمینه:",
+    toolsTitle: "ابزارها:",
+    lineBlueBtn: "آبی",
+    lineGreenBtn: "سبز",
+    lineYellowBtn: "زرد",
+    lineRedBtn: "قرمز",
+    bgStyleNeonDark: "نئونی تیره + نودها",
+    bgStyleNeonWhite: "نئونی سفید + نودها",
+    bgStyleGalaxy: "کهکشانی",
+    bgStyle3D: "سه‌بعدی",
+    cycleLinesBtn: "🎨 چرخه نرم رنگ خطوط",
+    hintBtn: "💡 راهنمایی",
+    clearListBtn: "🧹 پاک کردن لیست حدس‌ها",
+    stillCanBuy: "هنوز می‌توانی خرید کنی!",
+    buyHeartsLeft: "هنوز {{count}} قلب می‌توانی خریداری کنی",
+    improvedMessage: "آفرین! پیشرفت کردی! امتیازت از {{old}} به {{new}} رسید"
+  },
+  en: {
+    heartsLabel: "❤️ Your Hearts",
+    buyBtnText: "Buy Heart",
+    buyLimitText: "Maximum 2 times (even when hearts are full)",
+    guessBtnText: "Guess",
+    guessBadgeText: "Guesses:",
+    initialMessage: "To start, guess a number.",
+    settingsBtnText: "Settings",
+    aboutGameTitle: "About Game",
+    aboutGameText1: "Game created by Parsa Mojarrad",
+    aboutGameText2: "Ideation by my dear classmate Hossein Golzari",
+    bonusCodeTitle: "Bonus Code",
+    bonusCodePlaceholder: "Enter bonus code...",
+    bonusBtn: "Check Code",
+    bonusHint: "Code 'parsa' turns page red, 'reset' returns to normal.",
+    rangeTitle: "Minimum and Maximum Allowed Number",
+    minPlaceholder: "Minimum (default 1)",
+    maxPlaceholder: "Maximum (default 2500)",
+    rangeBtn: "Set Range",
+    scoreTitle: "Current Score",
+    resetScoreBtn: "Reset Score",
+    languageTitle: "Language",
+    applyLanguageBtn: "Apply Language",
+    finalScoreDefault: "Final score will be displayed after game ends.",
+    restartBtnText: "Restart",
+    guessListTitle: "Guess List",
+    guessCountLabel: "Number of guesses:",
+    lineColorTitle: "Moving Lines Color (Grid):",
+    bgStyleTitle: "Background Type:",
+    toolsTitle: "Tools:",
+    lineBlueBtn: "Blue",
+    lineGreenBtn: "Green",
+    lineYellowBtn: "Yellow",
+    lineRedBtn: "Red",
+    bgStyleNeonDark: "Neon Dark + Nodes",
+    bgStyleNeonWhite: "Neon White + Nodes",
+    bgStyleGalaxy: "Galaxy",
+    bgStyle3D: "3D",
+    cycleLinesBtn: "🎨 Smooth Line Color Cycle",
+    hintBtn: "💡 Hint",
+    clearListBtn: "🧹 Clear Guess List",
+    stillCanBuy: "You can still buy!",
+    buyHeartsLeft: "You can still buy {{count}} heart(s)",
+    improvedMessage: "Congratulations! You improved! Your score went from {{old}} to {{new}}"
+  },
+  ar: {
+    heartsLabel: "❤️ فرصتك",
+    buyBtnText: "شراء قلب",
+    buyLimitText: "الحد الأقصى مرتين (حتى عندما تكون القلوب ممتلئة)",
+    guessBtnText: "خمن",
+    guessBadgeText: "التخمينات:",
+    initialMessage: "للبدء، خمن رقمًا.",
+    settingsBtnText: "الإعدادات",
+    aboutGameTitle: "حول اللعبة",
+    aboutGameText1: "اللعبة تم إنشاؤها بواسطة بارسا مجرد",
+    aboutGameText2: "تقديم الفكرة من قبل زميلي العزيز حسين گلزاري",
+    bonusCodeTitle: "كود المكافأة",
+    bonusCodePlaceholder: "أدخل كود المكافأة...",
+    bonusBtn: "تحقق من الكود",
+    bonusHint: "الكود 'parsa' يحول الصفحة إلى اللون الأحمر، 'reset' يعيد إلى الوضع الطبيعي.",
+    rangeTitle: "الحد الأدنى والحد الأقصى للرقم المسموح به",
+    minPlaceholder: "الحد الأدنى (الافتراضي 1)",
+    maxPlaceholder: "الحد الأقصى (الافتراضي 2500)",
+    rangeBtn: "تعيين النطاق",
+    scoreTitle: "النتيجة الحالية",
+    resetScoreBtn: "إعادة تعيين النتيجة",
+    languageTitle: "اللغة",
+    applyLanguageBtn: "تطبيق اللغة",
+    finalScoreDefault: "سيتم عرض النتيجة النهائية بعد انتهاء اللعبة.",
+    restartBtnText: "إعادة التشغيل",
+    guessListTitle: "قائمة التخمينات",
+    guessCountLabel: "عدد التخمينات:",
+    lineColorTitle: "لون الخطوط المتحركة (الشبكة):",
+    bgStyleTitle: "نوع الخلفية:",
+    toolsTitle: "الأدوات:",
+    lineBlueBtn: "أزرق",
+    lineGreenBtn: "أخضر",
+    lineYellowBtn: "أصفر",
+    lineRedBtn: "أحمر",
+    bgStyleNeonDark: "نيون داكن + عقد",
+    bgStyleNeonWhite: "نيون أبيض + عقد",
+    bgStyleGalaxy: "المجرة",
+    bgStyle3D: "ثلاثي الأبعاد",
+    cycleLinesBtn: "🎨 دورة ناعمة لألوان الخطوط",
+    hintBtn: "💡 تلميح",
+    clearListBtn: "🧹 مسح قائمة التخمينات",
+    stillCanBuy: "لا يزال بإمكانك الشراء!",
+    buyHeartsLeft: "لا يزال بإمكانك شراء {{count}} قلب",
+    improvedMessage: "تهانينا! لقد تحسنت! نتيجتك ارتفعت من {{old}} إلى {{new}}"
+  },
+  ru: {
+    heartsLabel: "❤️ Ваши сердца",
+    buyBtnText: "Купить сердце",
+    buyLimitText: "Максимум 2 раза (даже когда сердца полные)",
+    guessBtnText: "Угадать",
+    guessBadgeText: "Попытки:",
+    initialMessage: "Для начала угадайте число.",
+    settingsBtnText: "Настройки",
+    aboutGameTitle: "Об игре",
+    aboutGameText1: "Игра создана Парсой Моджаррадом",
+    aboutGameText2: "Идея от моего дорогого одноклассника Хоссейна Голзари",
+    bonusCodeTitle: "Бонусный код",
+    bonusCodePlaceholder: "Введите бонусный код...",
+    bonusBtn: "Проверить код",
+    bonusHint: "Код 'parsa' окрашивает страницу в красный, 'reset' возвращает в нормальное состояние.",
+    rangeTitle: "Минимальное и максимальное допустимое число",
+    minPlaceholder: "Минимум (по умолчанию 1)",
+    maxPlaceholder: "Максимум (по умолчанию 2500)",
+    rangeBtn: "Установить диапазон",
+    scoreTitle: "Текущий счет",
+    resetScoreBtn: "Сбросить счет",
+    languageTitle: "Язык",
+    applyLanguageBtn: "Применить язык",
+    finalScoreDefault: "Финальный счет будет отображен после окончания игры.",
+    restartBtnText: "Перезапуск",
+    guessListTitle: "Список попыток",
+    guessCountLabel: "Количество попыток:",
+    lineColorTitle: "Цвет движущихся линий (сетка):",
+    bgStyleTitle: "Тип фона:",
+    toolsTitle: "Инструменты:",
+    lineBlueBtn: "Синий",
+    lineGreenBtn: "Зеленый",
+    lineYellowBtn: "Желтый",
+    lineRedBtn: "Красный",
+    bgStyleNeonDark: "Неоновый темный + узлы",
+    bgStyleNeonWhite: "Неоновый белый + узлы",
+    bgStyleGalaxy: "Галактика",
+    bgStyle3D: "3D",
+    cycleLinesBtn: "🎨 Плавный цикл цвета линий",
+    hintBtn: "💡 Подсказка",
+    clearListBtn: "🧹 Очистить список попыток",
+    stillCanBuy: "Вы все еще можете купить!",
+    buyHeartsLeft: "Вы все еще можете купить {{count}} сердце(ц)",
+    improvedMessage: "Поздравляем! Вы улучшились! Ваш счет вырос с {{old}} до {{new}}"
+  },
+  ja: {
+    heartsLabel: "❤️ ハート",
+    buyBtnText: "ハートを購入",
+    buyLimitText: "最大2回（ハートが満タンの場合も）",
+    guessBtnText: "推測",
+    guessBadgeText: "推測:",
+    initialMessage: "開始するには、数字を推測してください。",
+    settingsBtnText: "設定",
+    aboutGameTitle: "ゲームについて",
+    aboutGameText1: "ゲーム作成者: パルサ・モジャラッド",
+    aboutGameText2: "アイデア提供: 親愛なるクラスメート ホセイン・ゴルザリ",
+    bonusCodeTitle: "ボーナスコード",
+    bonusCodePlaceholder: "ボーナスコードを入力...",
+    bonusBtn: "コードを確認",
+    bonusHint: "コード「parsa」はページを赤くし、「reset」は通常に戻します。",
+    rangeTitle: "最小および最大許容数",
+    minPlaceholder: "最小（デフォルト1）",
+    maxPlaceholder: "最大（デフォルト2500）",
+    rangeBtn: "範囲を設定",
+    scoreTitle: "現在のスコア",
+    resetScoreBtn: "スコアをリセット",
+    languageTitle: "言語",
+    applyLanguageBtn: "言語を適用",
+    finalScoreDefault: "最終スコアはゲーム終了後に表示されます。",
+    restartBtnText: "再開",
+    guessListTitle: "推測リスト",
+    guessCountLabel: "推測数:",
+    lineColorTitle: "動く線の色（グリッド）:",
+    bgStyleTitle: "背景タイプ:",
+    toolsTitle: "ツール:",
+    lineBlueBtn: "青",
+    lineGreenBtn: "緑",
+    lineYellowBtn: "黄",
+    lineRedBtn: "赤",
+    bgStyleNeonDark: "ネオンダーク + ノード",
+    bgStyleNeonWhite: "ネオン白 + ノード",
+    bgStyleGalaxy: "銀河",
+    bgStyle3D: "3D",
+    cycleLinesBtn: "🎨 滑らかな線の色サイクル",
+    hintBtn: "💡 ヒント",
+    clearListBtn: "🧹 推測リストをクリア",
+    stillCanBuy: "まだ購入できます！",
+    buyHeartsLeft: "まだ{{count}}つのハートを購入できます",
+    improvedMessage: "おめでとうございます！あなたは進歩しました！スコアが{{old}}から{{new}}に上がりました"
+  }
+};
+
+function updatePageLanguage(lang) {
+  currentLanguage = lang;
+  document.documentElement.lang = lang;
+  
+  // تنظیم جهت متن بر اساس زبان
+  if (lang === 'fa' || lang === 'ar') {
+    document.documentElement.dir = 'rtl';
+    document.body.dir = 'rtl';
+  } else {
+    document.documentElement.dir = 'ltr';
+    document.body.dir = 'ltr';
+  }
+  
+  // تغییر فونت برای زبان‌های مختلف
+  if (lang === 'ar') {
+    document.body.style.fontFamily = "'Noto Sans Arabic', 'Segoe UI', sans-serif";
+  } else if (lang === 'ru') {
+    document.body.style.fontFamily = "'Segoe UI', Roboto, sans-serif";
+  } else if (lang === 'fa') {
+    document.body.style.fontFamily = "Vazirmatn, IRANSans, 'Segoe UI', sans-serif";
+  } else if (lang === 'ja') {
+    document.body.style.fontFamily = "'Noto Sans JP', 'Segoe UI', sans-serif";
+  } else {
+    document.body.style.fontFamily = "'Segoe UI', Roboto, sans-serif";
+  }
+  
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (translations[lang] && translations[lang][key]) {
+      el.textContent = translations[lang][key];
+    }
+  });
+  
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    const key = el.getAttribute('data-i18n-ph');
+    if (translations[lang] && translations[lang][key]) {
+      el.placeholder = translations[lang][key];
+    }
+  });
+  
+  const t = translations[lang];
+  
+  // هدر
+  document.getElementById('heartsLabel').textContent = t.heartsLabel;
+  document.getElementById('buyBtnText').textContent = t.buyBtnText;
+  document.getElementById('buyLimitText').textContent = t.buyLimitText;
+  document.getElementById('guessBtnText').textContent = t.guessBtnText;
+  document.getElementById('guessBadgeText').textContent = t.guessBadgeText;
+  document.getElementById('settingsBtnText').textContent = t.settingsBtnText;
+  document.getElementById('restartBtnText').textContent = t.restartBtnText;
+  document.getElementById('guessCountLabel').textContent = t.guessCountLabel;
+  document.getElementById('guessListTitle').textContent = t.guessListTitle;
+  document.getElementById('lineColorTitle').textContent = t.lineColorTitle;
+  document.getElementById('bgStyleTitle').textContent = t.bgStyleTitle;
+  document.getElementById('toolsTitle').textContent = t.toolsTitle;
+  
+  // تنظیمات
+  document.getElementById('aboutGameTitle').textContent = t.aboutGameTitle;
+  document.getElementById('aboutGameText1').textContent = t.aboutGameText1;
+  document.getElementById('aboutGameText2').textContent = t.aboutGameText2;
+  document.getElementById('bonusCodeTitle').textContent = t.bonusCodeTitle;
+  document.getElementById('bonusBtn').textContent = t.bonusBtn;
+  document.getElementById('bonusHint').textContent = t.bonusHint;
+  document.getElementById('rangeTitle').textContent = t.rangeTitle;
+  document.getElementById('rangeBtn').textContent = t.rangeBtn;
+  document.getElementById('scoreTitle').textContent = t.scoreTitle;
+  document.getElementById('resetScoreBtn').textContent = t.resetScoreBtn;
+  document.getElementById('languageTitle').textContent = t.languageTitle;
+  document.getElementById('applyLanguageBtn').textContent = t.applyLanguageBtn;
+  
+  // دکمه‌های منو
+  const menuButtons = [
+    'lineBlueBtn', 'lineGreenBtn', 'lineYellowBtn', 'lineRedBtn',
+    'bgStyleNeonDark', 'bgStyleNeonWhite', 'bgStyleGalaxy', 'bgStyle3D',
+    'cycleLinesBtn', 'hintBtn', 'clearListBtn'
+  ];
+  
+  menuButtons.forEach((key, index) => {
+    const elements = document.querySelectorAll('.menuBtn .menuText');
+    if (elements[index] && t[key]) {
+      elements[index].textContent = t[key];
+    }
+  });
+  
+  const statusEl = document.getElementById('status');
+  if (!statusEl.classList.contains('good') && 
+      !statusEl.classList.contains('bad') && 
+      !statusEl.classList.contains('warn')) {
+    statusEl.textContent = t.initialMessage;
+  }
+  
+  const finalScoreEl = document.getElementById('finalScore');
+  if (finalScoreEl.textContent.includes('امتیاز نهایی') || 
+      finalScoreEl.textContent.includes('Final score') ||
+      finalScoreEl.textContent.includes('النتيجة النهائية') ||
+      finalScoreEl.textContent.includes('Финальный счет') ||
+      finalScoreEl.textContent.includes('最終スコア')) {
+    finalScoreEl.textContent = t.finalScoreDefault;
+  }
+  
+  // به‌روزرسانی زبان در سوئیچر
+  const langNames = {
+    'fa': {flag: '🇮🇷', name: 'فارسی'},
+    'en': {flag: '🇺🇸', name: 'English'},
+    'ar': {flag: '🇸🇦', name: 'العربية'},
+    'ru': {flag: '🇷🇺', name: 'Русский'},
+    'ja': {flag: '🇯🇵', name: '日本語'}
+  };
+  
+  if (langNames[lang]) {
+    document.getElementById('langText').textContent = langNames[lang].name;
+    document.getElementById('langText').previousElementSibling.textContent = langNames[lang].flag;
+  }
+  
+  localStorage.setItem('gameLanguage', lang);
+}
+
+// ==================== مدیریت انتخاب زبان اولیه ====================
+document.getElementById('langEnglish').addEventListener('click', () => {
+  document.getElementById('langModal').classList.add('hidden');
+  document.getElementById('langSwitcher').style.display = 'block';
+  updatePageLanguage('en');
+  createRippleEffect(event);
+  triggerAnimation(document.getElementById('langEnglish'), 'success-bounce-animation');
+  playAdvancedSound('select');
+  createParticles(20, event.clientX, event.clientY, '#00f5ff');
+});
+
+document.getElementById('langPersian').addEventListener('click', () => {
+  document.getElementById('langModal').classList.add('hidden');
+  document.getElementById('langSwitcher').style.display = 'block';
+  updatePageLanguage('fa');
+  createRippleEffect(event);
+  triggerAnimation(document.getElementById('langPersian'), 'success-bounce-animation');
+  playAdvancedSound('select');
+  createParticles(20, event.clientX, event.clientY, '#ff5555');
+});
+
+document.getElementById('langArabic').addEventListener('click', () => {
+  document.getElementById('langModal').classList.add('hidden');
+  document.getElementById('langSwitcher').style.display = 'block';
+  updatePageLanguage('ar');
+  createRippleEffect(event);
+  triggerAnimation(document.getElementById('langArabic'), 'success-bounce-animation');
+  playAdvancedSound('select');
+  createParticles(20, event.clientX, event.clientY, '#00ff88');
+});
+
+document.getElementById('langRussian').addEventListener('click', () => {
+  document.getElementById('langModal').classList.add('hidden');
+  document.getElementById('langSwitcher').style.display = 'block';
+  updatePageLanguage('ru');
+  createRippleEffect(event);
+  triggerAnimation(document.getElementById('langRussian'), 'success-bounce-animation');
+  playAdvancedSound('select');
+  createParticles(20, event.clientX, event.clientY, '#5555ff');
+});
+
+document.getElementById('langJapanese').addEventListener('click', () => {
+  document.getElementById('langModal').classList.add('hidden');
+  document.getElementById('langSwitcher').style.display = 'block';
+  updatePageLanguage('ja');
+  createRippleEffect(event);
+  triggerAnimation(document.getElementById('langJapanese'), 'success-bounce-animation');
+  playAdvancedSound('select');
+  createParticles(20, event.clientX, event.clientY, '#ffaa00');
+});
+
+const savedLang = localStorage.getItem('gameLanguage');
+if (savedLang) {
+  document.getElementById('langModal').classList.add('hidden');
+  document.getElementById('langSwitcher').style.display = 'block';
+  updatePageLanguage(savedLang);
+} else {
+  document.getElementById('langModal').classList.remove('hidden');
+  // انیمیشن ورود برای مودال
+  setTimeout(() => {
+    document.querySelector('.lang-container').classList.add('float-animation');
+  }, 300);
+}
+
+// ==================== متغیرهای بازی ====================
+let minVal = 1;
+let maxVal = 2500;
+let target = Math.floor(Math.random()*(maxVal-minVal+1))+minVal;
+let hearts = 8;
+let buyLeft = 2;
+let guesses = 0;
+let score = 0;
+let yellowCardCount = 0;
+let lastGameScore = localStorage.getItem('lastGameScore') ? parseInt(localStorage.getItem('lastGameScore')) : 0;
+
+// ==================== DOM Elements ====================
+const heartsEl = document.getElementById('hearts');
+const buyBtn = document.getElementById('buyBtn');
+const guessInput = document.getElementById('guessInput');
+const guessBtn = document.getElementById('guessBtn');
+const statusEl = document.getElementById('status');
+const guessCountEl = document.getElementById('guessCount');
+const sideGuessCountEl = document.getElementById('sideGuessCount');
+const guessListEl = document.getElementById('guessList');
+const finalScoreEl = document.getElementById('finalScore');
+const restartBtn = document.getElementById('restartBtn');
+const settingsBtn = document.getElementById('settingsBtn');
+const settingsCard = document.getElementById('settingsCard');
+const bonusBtn = document.getElementById('bonusBtn');
+const bonusCodeEl = document.getElementById('bonusCode');
+const minInput = document.getElementById('minInput');
+const maxInput = document.getElementById('maxInput');
+const rangeBtn = document.getElementById('rangeBtn');
+const scoreView = document.getElementById('scoreView');
+const resetScoreBtn = document.getElementById('resetScoreBtn');
+const languageSelect = document.getElementById('languageSelect');
+const applyLanguageBtn = document.getElementById('applyLanguageBtn');
+
+const lineBlueBtn = document.getElementById('lineBlueBtn');
+const lineGreenBtn = document.getElementById('lineGreenBtn');
+const lineYellowBtn = document.getElementById('lineYellowBtn');
+const lineRedBtn = document.getElementById('lineRedBtn');
+const cycleLinesBtn = document.getElementById('cycleLinesBtn');
+const hintBtn = document.getElementById('hintBtn');
+const clearListBtn = document.getElementById('clearListBtn');
+
+const bgStyleNeonDarkBtn = document.getElementById('bgStyleNeonDark');
+const bgStyleNeonWhiteBtn = document.getElementById('bgStyleNeonWhite');
+const bgStyleGalaxyBtn = document.getElementById('bgStyleGalaxy');
+const bgStyle3DBtn = document.getElementById('bgStyle3D');
+
+// ==================== سیستم صداهای پیشرفته ====================
+let audioCtx = null;
+const soundEnabled = true;
+let activeSounds = new Set();
+
+function playAdvancedSound(type) {
+  if (!soundEnabled) return;
+  
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    
+    const now = audioCtx.currentTime;
+    const duration = getSoundDuration(type);
+    
+    // ایجاد اوسیلاتور اصلی
+    const oscillator = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+    
+    // ایجاد اوسیلاتور اضافی برای افکت‌های پیشرفته
+    let oscillator2 = null;
+    let gainNode2 = null;
+    
+    // تنظیمات بر اساس نوع صدا
+    let frequency = 440;
+    let frequency2 = 220;
+    let waveType = 'sine';
+    let waveType2 = 'triangle';
+    let volume = 0.15;
+    
+    switch(type) {
+      case 'click':
+        frequency = 600 + Math.random() * 100;
+        waveType = 'sine';
+        volume = 0.1;
+        break;
+      case 'guess':
+        frequency = 800;
+        waveType = 'sawtooth';
+        volume = 0.2;
+        break;
+      case 'buy':
+        frequency = 900;
+        frequency2 = 450;
+        waveType = 'square';
+        waveType2 = 'sine';
+        volume = 0.25;
+        break;
+      case 'win':
+        frequency = 1000;
+        frequency2 = 1500;
+        waveType = 'sine';
+        waveType2 = 'triangle';
+        volume = 0.3;
+        break;
+      case 'lose':
+        frequency = 200;
+        waveType = 'sawtooth';
+        volume = 0.25;
+        break;
+      case 'select':
+        frequency = 700;
+        waveType = 'square';
+        volume = 0.2;
+        break;
+      case 'error':
+        frequency = 300;
+        waveType = 'square';
+        volume = 0.2;
+        break;
+      case 'menu':
+        frequency = 500;
+        waveType = 'sine';
+        volume = 0.15;
+        break;
+      case 'bonus':
+        frequency = 1200;
+        frequency2 = 800;
+        waveType = 'sine';
+        waveType2 = 'sawtooth';
+        volume = 0.35;
+        break;
+      case 'heart':
+        frequency = 650;
+        waveType = 'sine';
+        volume = 0.18;
+        break;
+      case 'range':
+        frequency = 550;
+        waveType = 'triangle';
+        volume = 0.2;
+        break;
+      case 'reset':
+        frequency = 400;
+        waveType = 'sine';
+        volume = 0.2;
+        break;
+      case 'hint':
+        frequency = 450;
+        waveType = 'sine';
+        volume = 0.18;
+        break;
+      case 'clear':
+        frequency = 350;
+        waveType = 'sawtooth';
+        volume = 0.22;
+        break;
+      case 'pop':
+        frequency = 300 + Math.random() * 400;
+        waveType = 'sine';
+        volume = 0.12;
+        break;
+      default:
+        frequency = 440;
+        waveType = 'sine';
+        volume = 0.15;
+    }
+    
+    // تنظیم اوسیلاتور اصلی
+    oscillator.type = waveType;
+    oscillator.frequency.setValueAtTime(frequency, now);
+    
+    // افکت ویبراتو برای برخی صداها
+    if (type === 'win' || type === 'bonus' || type === 'select') {
+      const vibrato = audioCtx.createOscillator();
+      vibrato.type = 'sine';
+      vibrato.frequency.setValueAtTime(5, now);
+      
+      const vibratoGain = audioCtx.createGain();
+      vibratoGain.gain.setValueAtTime(10, now);
+      
+      vibrato.connect(vibratoGain);
+      vibratoGain.connect(oscillator.frequency);
+      
+      vibrato.start(now);
+      vibrato.stop(now + duration);
+    }
+    
+    // تنظیم گین
+    gainNode.gain.setValueAtTime(0, now);
+    gainNode.gain.linearRampToValueAtTime(volume, now + 0.01);
+    gainNode.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    
+    oscillator.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    
+    // ایجاد اوسیلاتور دوم برای صداهای خاص
+    if (frequency2 && waveType2 && (type === 'buy' || type === 'win' || type === 'bonus')) {
+      oscillator2 = audioCtx.createOscillator();
+      gainNode2 = audioCtx.createGain();
+      
+      oscillator2.type = waveType2;
+      oscillator2.frequency.setValueAtTime(frequency2, now);
+      
+      gainNode2.gain.setValueAtTime(0, now);
+      gainNode2.gain.linearRampToValueAtTime(volume * 0.7, now + 0.01);
+      gainNode2.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      
+      oscillator2.connect(gainNode2);
+      gainNode2.connect(audioCtx.destination);
+      
+      oscillator2.start(now);
+      oscillator2.stop(now + duration);
+      
+      const soundId = `sound_${Date.now()}_2`;
+      activeSounds.add(soundId);
+      setTimeout(() => activeSounds.delete(soundId), duration * 1000);
+    }
+    
+    oscillator.start(now);
+    oscillator.stop(now + duration);
+    
+    const soundId = `sound_${Date.now()}`;
+    activeSounds.add(soundId);
+    setTimeout(() => activeSounds.delete(soundId), duration * 1000);
+    
+  } catch(e) {
+    console.log("Audio error:", e);
+  }
+}
+
+function getSoundDuration(type) {
+  const durations = {
+    'click': 0.08,
+    'guess': 0.2,
+    'buy': 0.3,
+    'win': 0.5,
+    'lose': 0.4,
+    'select': 0.15,
+    'error': 0.25,
+    'menu': 0.12,
+    'bonus': 0.6,
+    'heart': 0.18,
+    'range': 0.25,
+    'reset': 0.3,
+    'hint': 0.22,
+    'clear': 0.28,
+    'pop': 0.1
+  };
+  return durations[type] || 0.15;
+}
+
+// ==================== سیستم انیمیشن پیشرفته ====================
+function triggerAnimation(element, animationClass) {
+  if (!element) return;
+  
+  element.classList.add(animationClass);
+  setTimeout(() => {
+    element.classList.remove(animationClass);
+  }, 1000);
+}
+
+// افکت ریپل برای کلیک‌ها
+function createRippleEffect(event) {
+  const btn = event.currentTarget;
+  const circle = document.createElement('span');
+  const rect = btn.getBoundingClientRect();
+  
+  const diameter = Math.max(rect.width, rect.height);
+  const radius = diameter / 2;
+  
+  circle.style.width = circle.style.height = `${diameter}px`;
+  circle.style.left = `${event.clientX - rect.left - radius}px`;
+  circle.style.top = `${event.clientY - rect.top - radius}px`;
+  circle.classList.add('ripple');
+  
+  btn.appendChild(circle);
+  
+  setTimeout(() => {
+    circle.remove();
+  }, 600);
+}
+
+// ایجاد ذرات متحرک
+function createParticles(count, x, y, color) {
+  const particleContainer = document.getElementById('bgParticle');
+  
+  for (let i = 0; i < count; i++) {
+    const particle = document.createElement('div');
+    particle.className = 'particle';
+    
+    const size = Math.random() * 10 + 2;
+    const tx = (Math.random() - 0.5) * 200;
+    const ty = (Math.random() - 0.5) * 200;
+    const tr = Math.random() * 360;
+    
+    particle.style.width = `${size}px`;
+    particle.style.height = `${size}px`;
+    particle.style.background = color || getRandomColor();
+    particle.style.left = `${x}px`;
+    particle.style.top = `${y}px`;
+    particle.style.opacity = '0';
+    
+    particle.style.setProperty('--tx', `${tx}px`);
+    particle.style.setProperty('--ty', `${ty}px`);
+    particle.style.setProperty('--tr', `${tr}deg`);
+    
+    particle.style.animation = `particleMove 1s ease-out forwards`;
+    
+    particleContainer.appendChild(particle);
+    
+    setTimeout(() => {
+      particle.remove();
+    }, 1000);
+  }
+}
+
+function getRandomColor() {
+  const colors = ['#00f5ff', '#00ff88', '#ff5555', '#ff00ff', '#ffaa00', '#5555ff'];
+  return colors[Math.floor(Math.random() * colors.length)];
+}
+
+// ==================== ابزارهای رنگ و Canvas پیشرفته ====================
+function parseRGBA(str){
+  const m = str.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([0-9.]+))?\)/);
+  if(!m) return [0,0,0,1];
+  return [parseInt(m[1]),parseInt(m[2]),parseInt(m[3]), m[4]?parseFloat(m[4]):1];
+}
+function mixRGBA(c1,c2,t){
+  const a = parseRGBA(c1), b = parseRGBA(c2);
+  const r = Math.round(a[0] + (b[0]-a[0])*t);
+  const g = Math.round(a[1] + (b[1]-a[1])*t);
+  const b2 = Math.round(a[2] + (b[2]-a[2])*t);
+  const alpha = a[3] + (b[3]-a[3])*t;
+  return `rgba(${r},${g},${b2},${alpha.toFixed(3)})`;
+}
+function easeInOut(t){ return t<0.5 ? 2*t*t : -1+(4-2*t)*t; }
+
+const canvas = document.getElementById('bg');
+const ctx = canvas.getContext('2d');
+function resize(){canvas.width = window.innerWidth; canvas.height = window.innerHeight;}
+resize(); window.addEventListener('resize', resize);
+
+const nodes = [];
+const LINKS = 3; // افزایش خطوط اتصال
+for(let i=0;i<180;i++){ // افزایش تعداد نودها
+  nodes.push({
+    x: Math.random()*canvas.width,
+    y: Math.random()*canvas.height,
+    dx: (Math.random()-0.5)*1.2, // افزایش سرعت
+    dy: (Math.random()-0.5)*1.2,
+    r: 1 + Math.random()*3, // افزایش اندازه
+    color: getRandomColor()
+  });
+}
+
+let lineColorMode = 0;
+
+const linePalettes = {
+  0: ["rgba(0,245,255,ALPHA)","rgba(0,255,136,ALPHA)","rgba(255,85,85,ALPHA)"],
+  1: ["rgba(0,160,255,ALPHA)","rgba(0,90,210,ALPHA)","rgba(100,100,255,ALPHA)"],
+  2: ["rgba(0,255,160,ALPHA)","rgba(0,200,90,ALPHA)","rgba(100,255,100,ALPHA)"],
+  3: ["rgba(255,255,120,ALPHA)","rgba(210,180,0,ALPHA)","rgba(255,200,50,ALPHA)"],
+  4: ["rgba(255,85,85,ALPHA)","rgba(255,120,120,ALPHA)","rgba(255,50,50,ALPHA)"]
+};
+const glowPalettes = {
+  0: ["rgba(0,245,255,0.95)","rgba(0,255,136,0.6)","rgba(255,85,85,0.4)"],
+  1: ["rgba(0,160,255,0.95)","rgba(0,90,210,0.6)","rgba(100,100,255,0.4)"],
+  2: ["rgba(0,255,160,0.95)","rgba(0,200,90,0.6)","rgba(100,255,100,0.4)"],
+  3: ["rgba(255,255,120,0.95)","rgba(210,180,0,0.6)","rgba(255,200,50,0.4)"],
+  4: ["rgba(255,85,85,0.95)","rgba(255,120,120,0.6)","rgba(255,50,50,0.4)"]
+};
+
+let lineCycleActive = false;
+let lineCycleT = 0;
+let lineCycleFrom = 0;
+let lineCycleTo = 1;
+
+let bgStyleMode = 0;
+
+function applyBgStyle(){
+  document.body.classList.remove('bg-neon-dark','bg-neon-white','bg-galaxy','bg-3d');
+  if(bgStyleMode===0) document.body.classList.add('bg-neon-dark');
+  if(bgStyleMode===1) document.body.classList.add('bg-neon-white');
+  if(bgStyleMode===2) document.body.classList.add('bg-galaxy');
+  if(bgStyleMode===3) document.body.classList.add('bg-3d');
+}
+
+function startLineCycle(){
+  if(lineCycleActive) return;
+  lineCycleActive = true;
+  lineCycleFrom = lineColorMode;
+  lineCycleTo = (lineColorMode+1)%5;
+  lineCycleT = 0;
+}
+function stopLineCycle(){ lineCycleActive = false; }
+
+function drawBG(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  
+  // اضافه کردن افکت محو شدن در لبه‌ها
+  const gradient = ctx.createRadialGradient(
+    canvas.width/2, canvas.height/2, 0,
+    canvas.width/2, canvas.height/2, Math.max(canvas.width, canvas.height)/2
+  );
+  gradient.addColorStop(0, 'rgba(0,0,0,0)');
+  gradient.addColorStop(1, 'rgba(0,0,0,0.7)');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  if(lineCycleActive){
+    lineCycleT = Math.min(1, lineCycleT + 0.008); // کاهش سرعت چرخه
+    if(lineCycleT>=1){
+      lineColorMode = lineCycleTo;
+      lineCycleFrom = lineColorMode;
+      lineCycleTo = (lineColorMode+1)%5;
+      lineCycleT = 0;
+    }
+  }
+
+  const tEase = easeInOut(lineCycleT);
+
+  for(let i=0;i<nodes.length;i++){
+    const a = nodes[i];
+    let nearest = [];
+    for(let j=0;j<nodes.length;j++){
+      if(i===j) continue;
+      const b = nodes[j];
+      const d = Math.hypot(a.x-b.x, a.y-b.y);
+      if(d<280) nearest.push({b, d}); // افزایش فاصله اتصال
+    }
+    nearest.sort((m,n)=>m.d-n.d);
+    nearest = nearest.slice(0, LINKS);
+    nearest.forEach(({b,d})=>{
+      const alphaBase = Math.max(0, 0.7 - d/280); // افزایش شفافیت
+      const grad = ctx.createLinearGradient(a.x,a.y,b.x,b.y);
+
+      const from = linePalettes[lineCycleActive ? lineCycleFrom : lineColorMode];
+      const to   = linePalettes[lineCycleActive ? lineCycleTo   : lineColorMode];
+      
+      // استفاده از ۳ رنگ برای گرادیان
+      const c0From = from[0].replace('ALPHA', alphaBase.toFixed(3));
+      const c1From = from[1].replace('ALPHA', alphaBase.toFixed(3));
+      const c2From = from[2].replace('ALPHA', alphaBase.toFixed(3));
+      const c0To   = to[0].replace('ALPHA', alphaBase.toFixed(3));
+      const c1To   = to[1].replace('ALPHA', alphaBase.toFixed(3));
+      const c2To   = to[2].replace('ALPHA', alphaBase.toFixed(3));
+
+      grad.addColorStop(0, mixRGBA(c0From, c0To, tEase));
+      grad.addColorStop(0.5, mixRGBA(c1From, c1To, tEase));
+      grad.addColorStop(1, mixRGBA(c2From, c2To, tEase));
+
+      ctx.strokeStyle = grad; 
+      ctx.lineWidth = 1.5; // افزایش ضخامت خط
+      ctx.beginPath(); 
+      ctx.moveTo(a.x,a.y); 
+      ctx.lineTo(b.x,b.y); 
+      ctx.stroke();
+    });
+  }
+
+  nodes.forEach(n=>{
+    n.x += n.dx; 
+    n.y += n.dy;
+    if(n.x<0||n.x>canvas.width) n.dx*=-1;
+    if(n.y<0||n.y>canvas.height) n.dy*=-1;
+
+    const fromG = glowPalettes[lineCycleActive ? lineCycleFrom : lineColorMode];
+    const toG   = glowPalettes[lineCycleActive ? lineCycleTo   : lineColorMode];
+
+    const g = ctx.createRadialGradient(n.x,n.y,0,n.x,n.y,20); // افزایش شعاع
+    g.addColorStop(0, mixRGBA(fromG[0], toG[0], tEase));
+    g.addColorStop(0.4, mixRGBA(fromG[1], toG[1], tEase));
+    g.addColorStop(0.8, mixRGBA(fromG[2], toG[2], tEase));
+    g.addColorStop(1,"rgba(0,0,0,0)");
+
+    ctx.fillStyle = g;
+    ctx.beginPath(); 
+    ctx.arc(n.x,n.y,n.r+2,0,Math.PI*2); 
+    ctx.fill();
+    
+    // اضافه کردن نقطه مرکزی درخشان
+    ctx.fillStyle = mixRGBA(fromG[0], toG[0], tEase);
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, n.r/2, 0, Math.PI*2);
+    ctx.fill();
+  });
+
+  requestAnimationFrame(drawBG);
+}
+drawBG();
+
+// ==================== توابع بازی ====================
+function renderHearts(){
+  heartsEl.innerHTML = '';
+  for(let i=0;i<hearts;i++){
+    const s = document.createElement('span');
+    s.className = 'heart';
+    s.textContent = '❤️';
+    s.style.setProperty('--i', i);
+    heartsEl.appendChild(s);
+  }
+}
+renderHearts();
+
+function updateCounts(){
+  guessCountEl.textContent = guesses.toString();
+  sideGuessCountEl.textContent = guesses.toString();
+  scoreView.value = score.toString();
+}
+
+function addGuessToList(val, relation, heartsLost = 0){
+  const li = document.createElement('li');
+  li.classList.add('fade-in-up');
+  const left = document.createElement('div');
+  left.className = 'guessMeta';
+  const num = document.createElement('strong'); 
+  num.textContent = val.toString();
+  const badge = document.createElement('span'); 
+  badge.className = 'badge';
+
+  if(relation==='ok'){
+    badge.classList.add('badge-ok'); 
+    badge.textContent = currentLanguage === 'fa' ? '✅ درست' : 
+                        currentLanguage === 'en' ? '✅ Correct' :
+                        currentLanguage === 'ar' ? '✅ صحيح' : 
+                        currentLanguage === 'ru' ? '✅ Верно' : '✅ 正解';
+  }else if(relation==='high'){
+    badge.classList.add('badge-high'); 
+    badge.textContent = currentLanguage === 'fa' ? '⬆️ عدد پایین‌تره' : 
+                        currentLanguage === 'en' ? '⬆️ Number is lower' :
+                        currentLanguage === 'ar' ? '⬆️ الرقم أقل' : 
+                        currentLanguage === 'ru' ? '⬆️ Число меньше' : '⬆️ 数字は低い';
+  }else if(relation==='low'){
+    badge.classList.add('badge-low'); 
+    badge.textContent = currentLanguage === 'fa' ? '⬇️ عدد بالاتره' : 
+                        currentLanguage === 'en' ? '⬇️ Number is higher' :
+                        currentLanguage === 'ar' ? '⬇️ الرقم أعلى' : 
+                        currentLanguage === 'ru' ? '⬇️ Число больше' : '⬇️ 数字は高い';
+  }else if(relation==='warn'){
+    badge.classList.add('badge-warn'); 
+    badge.textContent = currentLanguage === 'fa' ? `🟨 خارج از محدوده` : 
+                        currentLanguage === 'en' ? `🟨 Out of range` :
+                        currentLanguage === 'ar' ? `🟨 خارج النطاق` : 
+                        currentLanguage === 'ru' ? `🟨 Вне диапазона` : `🟨 範囲外`;
+  }else if(relation==='red'){
+    badge.classList.add('badge-red-card'); 
+    badge.textContent = currentLanguage === 'fa' ? `🟥 کارت قرمز! ${heartsLost} قلب` : 
+                        currentLanguage === 'en' ? `🟥 Red card! ${heartsLost} hearts` :
+                        currentLanguage === 'ar' ? `🟥 بطاقة حمراء! ${heartsLost} قلب` : 
+                        currentLanguage === 'ru' ? `🟥 Красная карта! ${heartsLost} сердец` : `🟥 レッドカード! ${heartsLost} ハート`;
+  }
+
+  left.appendChild(num); 
+  left.appendChild(badge);
+  const right = document.createElement('span');
+  right.style.opacity = .7; 
+  right.textContent = '#'+guesses;
+  li.appendChild(left); 
+  li.appendChild(right);
+  guessListEl.appendChild(li);
+  guessListEl.scrollTop = guessListEl.scrollHeight;
+}
+
+function setStatus(type, text){
+  statusEl.className = 'status ' + (type||'');
+  statusEl.textContent = text;
+  statusEl.classList.add('fade-in-up');
+  setTimeout(() => {
+    statusEl.classList.remove('fade-in-up');
+  }, 500);
+}
+
+function getTranslatedStatus(key, params = {}) {
+  const statusMessages = {
+    fa: {
+      win: '🎉 درست حدس زدی! تبریک!',
+      lose: '💀 قلب‌هات تموم شد!',
+      buyLimit: '🟨 خرید قلب محدود است! فقط ۲ بار مجاز بود.',
+      heartAdded: (buyLeft) => `❤️ یک قلب اضافه شد! باقی‌مانده خرید: ${buyLeft}`,
+      invalidNumber: '🟨 لطفاً یک عدد معتبر وارد کن.',
+      outOfRange: (heartsLost) => `🟨 کارت زرد! ${heartsLost} قلب کم شد.`,
+      outOfRangeRed: (heartsLost) => `🟥 کارت قرمز! ${heartsLost} قلب کم شد.`,
+      correct: '🎯 عالی! دقیقاً درست حدس زدی.',
+      guessHigh: '↘️ عدد پایین‌تره.',
+      guessLow: '↗️ عدد بالاتره.',
+      rangeSet: (minVal, maxVal) => `📐 بازه تنظیم شد: ${minVal} تا ${maxVal} — عدد هدف جدید انتخاب شد.`,
+      minTooLow: '🟨 حداقل نمی‌تواند کمتر از ۱ باشد.',
+      maxTooLow: '🟨 حداکثر باید بزرگ‌تر از حداقل باشد.',
+      scoreReset: '🔄 امتیاز جاری به ۰ ریست شد.',
+      invalidRange: '🟨 لطفاً حداقل و حداکثر را صحیح وارد کن.',
+      bonusActivated: '🎁 کد جایزه فعال شد! صفحه قرمز شد.',
+      bonusReset: '🔄 صفحه به حالت عادی برگشت.',
+      bonusInvalid: '🟨 کد صحیح نیست.',
+      hint: (minVal, maxVal) => `💡 راهنمایی: بازه‌ی درست ${minVal} تا ${maxVal} است. خارج از این محدوده کارت زرد/قرمز می‌گیری.`,
+      listCleared: '🧹 لیست حدس‌ها پاک شد.',
+      lineColorSet: (color) => `🎨 رنگ خطوط: ${color}`,
+      lineCycleStarted: '▶️ چرخه نرم رنگ خطوط فعال شد.',
+      lineCycleStopped: '⏹️ چرخه نرم رنگ خطوط متوقف شد.',
+      bgStyleSet: (style) => `🌌 نوع پس‌زمینه: ${style}`,
+      stillCanBuy: '💖 هنوز می‌توانی خرید کنی!',
+      buyHeartsLeft: (count) => `💖 هنوز ${count} قلب می‌توانی خریداری کنی`,
+      improvedMessage: (oldScore, newScore) => `🏆 آفرین! پیشرفت کردی! امتیازت از ${oldScore} به ${newScore} رسید`
+    },
+    en: {
+      win: '🎉 You guessed correctly! Congratulations!',
+      lose: '💀 Your hearts are finished!',
+      buyLimit: '🟨 Heart purchase is limited! Only 2 times allowed.',
+      heartAdded: (buyLeft) => `❤️ One heart added! Remaining purchases: ${buyLeft}`,
+      invalidNumber: '🟨 Please enter a valid number.',
+      outOfRange: (heartsLost) => `🟨 Yellow card! ${heartsLost} heart${heartsLost > 1 ? 's' : ''} lost.`,
+      outOfRangeRed: (heartsLost) => `🟥 Red card! ${heartsLost} hearts lost.`,
+      correct: '🎯 Excellent! You guessed exactly right.',
+      guessHigh: '↘️ Number is lower.',
+      guessLow: '↗️ Number is higher.',
+      rangeSet: (minVal, maxVal) => `📐 Range set: ${minVal} to ${maxVal} — new target number selected.`,
+      minTooLow: '🟨 Minimum cannot be less than 1.',
+      maxTooLow: '🟨 Maximum must be greater than minimum.',
+      scoreReset: '🔄 Current score reset to 0.',
+      invalidRange: '🟨 Please enter valid minimum and maximum.',
+      bonusActivated: '🎁 Bonus code activated! Page turned red.',
+      bonusReset: '🔄 Page returned to normal.',
+      bonusInvalid: '🟨 Code is not correct.',
+      hint: (minVal, maxVal) => `💡 Hint: The correct range is ${minVal} to ${maxVal}. Outside this range you get yellow/red card.`,
+      listCleared: '🧹 Guess list cleared.',
+      lineColorSet: (color) => `🎨 Line color: ${color}`,
+      lineCycleStarted: '▶️ Smooth line color cycle activated.',
+      lineCycleStopped: '⏹️ Smooth line color cycle stopped.',
+      bgStyleSet: (style) => `🌌 Background type: ${style}`,
+      stillCanBuy: '💖 You can still buy!',
+      buyHeartsLeft: (count) => `💖 You can still buy ${count} heart${count > 1 ? 's' : ''}`,
+      improvedMessage: (oldScore, newScore) => `🏆 Congratulations! You improved! Your score went from ${oldScore} to ${newScore}`
+    }
+  };
+  
+  const message = statusMessages[currentLanguage] ? statusMessages[currentLanguage][key] : statusMessages['en'][key];
+  if (typeof message === 'function') {
+    return message(...Object.values(params));
+  }
+  return message;
+}
+
+function checkGameOver(win=false){
+  if(win){
+    setStatus('good', getTranslatedStatus('win'));
+    endGame(true);
+    return true;
+  }
+  
+  // بررسی آیا قلب‌ها تمام شده اما هنوز امکان خرید وجود دارد
+  if(hearts <= 0 && buyLeft > 0){
+    const buyMessage = getTranslatedStatus('buyHeartsLeft', {count: buyLeft});
+    setStatus('warn', buyMessage);
+    
+    guessBtn.disabled = true;
+    guessInput.disabled = true;
+    
+    buyBtn.disabled = false;
+    triggerAnimation(buyBtn, 'glow-animation');
+    playAdvancedSound('heart');
+    createParticles(15, buyBtn.getBoundingClientRect().left + buyBtn.offsetWidth/2, 
+                          buyBtn.getBoundingClientRect().top + buyBtn.offsetHeight/2, '#ffdd55');
+    return false;
+  }
+  
+  if(hearts <= 0 && buyLeft <= 0){
+    setStatus('bad', getTranslatedStatus('lose'));
+    endGame(false);
+    return true;
+  }
+  
+  return false;
+}
+
+function endGame(win){
+  const final = win ? (hearts*10 - guesses*2) : (guesses*-5);
+  score = final;
+  
+  let improvementMessage = '';
+  if (lastGameScore > 0 && final > lastGameScore) {
+    improvementMessage = ' ' + getTranslatedStatus('improvedMessage', {old: lastGameScore, new: final});
+    triggerAnimation(finalScoreEl, 'success-bounce-animation');
+    createParticles(30, finalScoreEl.getBoundingClientRect().left + finalScoreEl.offsetWidth/2,
+                          finalScoreEl.getBoundingClientRect().top + finalScoreEl.offsetHeight/2, '#32ff7e');
+  }
+  
+  const finalText = (currentLanguage === 'fa' ? `امتیاز نهایی: ${final}` : 
+                    currentLanguage === 'en' ? `Final score: ${final}` :
+                    currentLanguage === 'ar' ? `النتيجة النهائية: ${final}` : 
+                    currentLanguage === 'ru' ? `Финальный счет: ${final}` :
+                    `最終スコア: ${final}`) + improvementMessage;
+  
+  finalScoreEl.textContent = finalText;
+  restartBtn.style.display = 'inline-block';
+  guessBtn.disabled = true;
+  guessInput.disabled = true;
+  buyBtn.disabled = true;
+  updateCounts();
+  
+  localStorage.setItem('lastGameScore', final);
+  lastGameScore = final;
+  
+  if (win) {
+    playAdvancedSound('win');
+    triggerAnimation(finalScoreEl, 'success-bounce-animation');
+    triggerAnimation(document.querySelector('.panel'), 'rotate-3d');
+    createParticles(50, window.innerWidth/2, window.innerHeight/2, '#00ff88');
+  } else {
+    playAdvancedSound('lose');
+    triggerAnimation(document.querySelector('.panel'), 'shake-animation');
+    createParticles(30, window.innerWidth/2, window.innerHeight/2, '#ff5555');
+  }
+}
+
+function restartGame(){
+  target = Math.floor(Math.random()*(maxVal-minVal+1))+minVal;
+  hearts = 8;
+  buyLeft = 2; 
+  guesses = 0; 
+  score = 0;
+  yellowCardCount = 0;
+  renderHearts(); 
+  updateCounts();
+  guessListEl.innerHTML = '';
+  setStatus('', translations[currentLanguage].initialMessage);
+  finalScoreEl.textContent = translations[currentLanguage].finalScoreDefault;
+  restartBtn.style.display = 'none';
+  guessBtn.disabled = false;
+  guessInput.disabled = false;
+  buyBtn.disabled = false;
+  applyBgStyle();
+  
+  triggerAnimation(restartBtn, 'restart-flip-animation');
+  triggerAnimation(document.querySelector('.panel'), 'fade-in-up');
+  createParticles(25, restartBtn.getBoundingClientRect().left + restartBtn.offsetWidth/2,
+                        restartBtn.getBoundingClientRect().top + restartBtn.offsetHeight/2, '#ff6bd6');
+  playAdvancedSound('reset');
+}
+
+function buyHeart(){
+  if(buyLeft<=0){
+    setStatus('warn', getTranslatedStatus('buyLimit'));
+    triggerAnimation(buyBtn, 'buy-shake-animation');
+    playAdvancedSound('error');
+    createParticles(10, buyBtn.getBoundingClientRect().left + buyBtn.offsetWidth/2,
+                          buyBtn.getBoundingClientRect().top + buyBtn.offsetHeight/2, '#ff5555');
+    return;
+  }
+  
+  buyLeft -= 1;
+  hearts += 1;
+  renderHearts();
+  setStatus('', getTranslatedStatus('heartAdded', {buyLeft}));
+  
+  document.querySelectorAll('.heart').forEach(heart => {
+    triggerAnimation(heart, 'heart-beat-animation');
+  });
+  
+  guessBtn.disabled = false;
+  guessInput.disabled = false;
+  
+  triggerAnimation(buyBtn, 'buy-shake-animation');
+  triggerAnimation(document.querySelector('.hearts'), 'float-animation');
+  createParticles(20, buyBtn.getBoundingClientRect().left + buyBtn.offsetWidth/2,
+                        buyBtn.getBoundingClientRect().top + buyBtn.offsetHeight/2, '#ffdd55');
+  playAdvancedSound('buy');
+}
+
+function applyRange(){
+  const minV = parseInt((minInput.value||'').trim(), 10);
+  const maxV = parseInt((maxInput.value||'').trim(), 10);
+  if(isNaN(minV)||isNaN(maxV)){
+    setStatus('warn', getTranslatedStatus('invalidRange'));
+    triggerAnimation(rangeBtn, 'buy-shake-animation');
+    playAdvancedSound('error');
+    createParticles(10, rangeBtn.getBoundingClientRect().left + rangeBtn.offsetWidth/2,
+                          rangeBtn.getBoundingClientRect().top + rangeBtn.offsetHeight/2, '#ff5555');
+    return;
+  }
+  if(minV<1){ 
+    setStatus('warn', getTranslatedStatus('minTooLow')); 
+    triggerAnimation(rangeBtn, 'buy-shake-animation');
+    playAdvancedSound('error');
+    return; 
+  }
+  if(maxV<=minV){ 
+    setStatus('warn', getTranslatedStatus('maxTooLow')); 
+    triggerAnimation(rangeBtn, 'buy-shake-animation');
+    playAdvancedSound('error');
+    return; 
+  }
+  minVal = minV; 
+  maxVal = maxV;
+  target = Math.floor(Math.random()*(maxVal-minVal+1))+minVal;
+  setStatus('', getTranslatedStatus('rangeSet', {minVal, maxVal}));
+  
+  triggerAnimation(rangeBtn, 'success-bounce-animation');
+  triggerAnimation(document.querySelector('.panel'), 'glow-animation');
+  createParticles(15, rangeBtn.getBoundingClientRect().left + rangeBtn.offsetWidth/2,
+                        rangeBtn.getBoundingClientRect().top + rangeBtn.offsetHeight/2, '#00ff88');
+  playAdvancedSound('range');
+}
+
+function resetScore(){
+  score = 0;
+  updateCounts();
+  setStatus('', getTranslatedStatus('scoreReset'));
+  triggerAnimation(resetScoreBtn, 'success-bounce-animation');
+  createParticles(15, resetScoreBtn.getBoundingClientRect().left + resetScoreBtn.offsetWidth/2,
+                        resetScoreBtn.getBoundingClientRect().top + resetScoreBtn.offsetHeight/2, '#00f5ff');
+  playAdvancedSound('reset');
+}
+
+function makeGuess(){
+  const raw = guessInput.value.trim();
+  const val = parseInt(raw, 10);
+  guessInput.value = '';
+
+  if(isNaN(val)){
+    setStatus('warn', getTranslatedStatus('invalidNumber'));
+    triggerAnimation(guessBtn, 'buy-shake-animation');
+    playAdvancedSound('error');
+    createParticles(10, guessBtn.getBoundingClientRect().left + guessBtn.offsetWidth/2,
+                          guessBtn.getBoundingClientRect().top + guessBtn.offsetHeight/2, '#ff5555');
+    return;
+  }
+
+  // بررسی آیا عدد خارج از محدوده است
+  if(val<minVal || val>maxVal){
+    guesses += 1;
+    updateCounts();
+    
+    yellowCardCount += 1;
+    let heartsToLose = 0;
+    
+    if (yellowCardCount === 1) {
+      heartsToLose = 1;
+      setStatus('warn', getTranslatedStatus('outOfRange', {heartsLost: heartsToLose}));
+      addGuessToList(val, 'warn');
+      playAdvancedSound('error');
+      createParticles(10, guessBtn.getBoundingClientRect().left + guessBtn.offsetWidth/2,
+                            guessBtn.getBoundingClientRect().top + guessBtn.offsetHeight/2, '#ffdd55');
+    } else if (yellowCardCount === 2) {
+      heartsToLose = 2;
+      setStatus('warn', getTranslatedStatus('outOfRange', {heartsLost: heartsToLose}));
+      addGuessToList(val, 'warn');
+      playAdvancedSound('error');
+      createParticles(15, guessBtn.getBoundingClientRect().left + guessBtn.offsetWidth/2,
+                            guessBtn.getBoundingClientRect().top + guessBtn.offsetHeight/2, '#ffaa00');
+    } else if (yellowCardCount >= 3) {
+      heartsToLose = 4;
+      setStatus('warn', getTranslatedStatus('outOfRangeRed', {heartsLost: heartsToLose}));
+      addGuessToList(val, 'red', heartsToLose);
+      yellowCardCount = 0;
+      playAdvancedSound('lose');
+      createParticles(20, guessBtn.getBoundingClientRect().left + guessBtn.offsetWidth/2,
+                            guessBtn.getBoundingClientRect().top + guessBtn.offsetHeight/2, '#ff5555');
+    }
+    
+    hearts = Math.max(0, hearts - heartsToLose);
+    score -= heartsToLose * 5;
+    renderHearts();
+    updateCounts();
+    
+    triggerAnimation(guessBtn, 'buy-shake-animation');
+    triggerAnimation(document.querySelector('.hearts'), 'heart-beat-animation');
+    
+    if(checkGameOver(false)) return;
+    return;
+  }
+
+  yellowCardCount = 0;
+  
+  guesses += 1;
+  updateCounts();
+
+  if(val === target){
+    addGuessToList(val,'ok');
+    setStatus('good', getTranslatedStatus('correct'));
+    playAdvancedSound('win');
+    triggerAnimation(guessBtn, 'success-bounce-animation');
+    triggerAnimation(document.querySelector('.panel'), 'rotate-3d');
+    createParticles(30, guessBtn.getBoundingClientRect().left + guessBtn.offsetWidth/2,
+                          guessBtn.getBoundingClientRect().top + guessBtn.offsetHeight/2, '#00ff88');
+    checkGameOver(true);
+    return;
+  }
+
+  hearts = Math.max(0, hearts-1);
+  renderHearts();
+  
+  if (hearts > 0) {
+    const lastHeart = heartsEl.lastChild;
+    if (lastHeart) {
+      triggerAnimation(lastHeart, 'heart-beat-animation');
+    }
+  }
+  
+  if(val > target){
+    addGuessToList(val, 'high');
+    setStatus('bad', getTranslatedStatus('guessHigh'));
+    playAdvancedSound('guess');
+    createParticles(15, guessBtn.getBoundingClientRect().left + guessBtn.offsetWidth/2,
+                          guessBtn.getBoundingClientRect().top + guessBtn.offsetHeight/2, '#36a2eb');
+  }else{
+    addGuessToList(val, 'low');
+    setStatus('bad', getTranslatedStatus('guessLow'));
+    playAdvancedSound('guess');
+    createParticles(15, guessBtn.getBoundingClientRect().left + guessBtn.offsetWidth/2,
+                          guessBtn.getBoundingClientRect().top + guessBtn.offsetHeight/2, '#ff6384');
+  }
+  
+  triggerAnimation(guessBtn, 'guess-pulse-animation');
+  
+  if(checkGameOver(false)) return;
+}
+
+function toggleSettings(){
+  const open = settingsCard.style.display === 'block';
+  settingsCard.style.display = open ? 'none' : 'block';
+  settingsBtn.setAttribute('aria-expanded', (!open).toString());
+  settingsCard.setAttribute('aria-hidden', open.toString());
+  
+  triggerAnimation(settingsBtn, 'settings-spin-animation');
+  triggerAnimation(settingsCard, open ? 'slide-in-left' : 'slide-in-right');
+  createParticles(10, settingsBtn.getBoundingClientRect().left + settingsBtn.offsetWidth/2,
+                        settingsBtn.getBoundingClientRect().top + settingsBtn.offsetHeight/2, '#00f5ff');
+  playAdvancedSound('menu');
+}
+
+function checkBonus(){
+  const code = bonusCodeEl.value.trim().toLowerCase();
+  if(code === 'parsa'){
+    document.body.style.backgroundColor = 'red';
+    setStatus('good', getTranslatedStatus('bonusActivated'));
+    triggerAnimation(bonusBtn, 'bonus-glow-animation');
+    triggerAnimation(document.body, 'rotate-3d');
+    createParticles(40, bonusBtn.getBoundingClientRect().left + bonusBtn.offsetWidth/2,
+                          bonusBtn.getBoundingClientRect().top + bonusBtn.offsetHeight/2, '#ff5555');
+    playAdvancedSound('bonus');
+  }else if(code === 'reset'){
+    applyBgStyle();
+    setStatus('', getTranslatedStatus('bonusReset'));
+    triggerAnimation(bonusBtn, 'success-bounce-animation');
+    createParticles(15, bonusBtn.getBoundingClientRect().left + bonusBtn.offsetWidth/2,
+                          bonusBtn.getBoundingClientRect().top + bonusBtn.offsetHeight/2, '#00ff88');
+    playAdvancedSound('select');
+  }else{
+    setStatus('warn', getTranslatedStatus('bonusInvalid'));
+    triggerAnimation(bonusBtn, 'buy-shake-animation');
+    createParticles(10, bonusBtn.getBoundingClientRect().left + bonusBtn.offsetWidth/2,
+                          bonusBtn.getBoundingClientRect().top + bonusBtn.offsetHeight/2, '#ff5555');
+    playAdvancedSound('error');
+  }
+}
+
+function showHint(){
+  setStatus('', getTranslatedStatus('hint', {minVal, maxVal}));
+  triggerAnimation(hintBtn, 'menu-slide-animation');
+  triggerAnimation(document.querySelector('.panel'), 'glow-animation');
+  createParticles(12, hintBtn.getBoundingClientRect().left + hintBtn.offsetWidth/2,
+                        hintBtn.getBoundingClientRect().top + hintBtn.offsetHeight/2, '#a8ffea');
+  playAdvancedSound('hint');
+}
+
+function clearList(){
+  guessListEl.innerHTML = '';
+  setStatus('', getTranslatedStatus('listCleared'));
+  triggerAnimation(clearListBtn, 'menu-slide-animation');
+  triggerAnimation(document.querySelector('.sidebar'), 'fade-in-up');
+  createParticles(20, clearListBtn.getBoundingClientRect().left + clearListBtn.offsetWidth/2,
+                        clearListBtn.getBoundingClientRect().top + clearListBtn.offsetHeight/2, '#ffffff');
+  playAdvancedSound('clear');
+}
+
+function setLineMode(mode){
+  lineColorMode = mode;
+  const colors = {
+    fa: ['آبی+سبز+قرمز', 'آبی', 'سبز', 'زرد', 'قرمز'],
+    en: ['Blue+Green+Red', 'Blue', 'Green', 'Yellow', 'Red'],
+    ar: ['أزرق+أخضر+أحمر', 'أزرق', 'أخضر', 'أصفر', 'أحمر'],
+    ru: ['Синий+Зеленый+Красный', 'Синий', 'Зеленый', 'Желтый', 'Красный'],
+    ja: ['青+緑+赤', '青', '緑', '黄', '赤']
+  };
+  setStatus('', getTranslatedStatus('lineColorSet', {color: colors[currentLanguage] ? colors[currentLanguage][mode] : colors['en'][mode]}));
+  
+  const button = [lineBlueBtn, lineGreenBtn, lineYellowBtn, lineRedBtn][mode-1];
+  if (button) {
+    triggerAnimation(button, 'menu-slide-animation');
+    triggerAnimation(canvas, 'fade-in-up');
+    createParticles(15, button.getBoundingClientRect().left + button.offsetWidth/2,
+                          button.getBoundingClientRect().top + button.offsetHeight/2, 
+                          ['#00f5ff', '#00ff88', '#ffdd55', '#ff5555'][mode-1]);
+    playAdvancedSound('menu');
+  }
+}
+
+function toggleLineCycle(){
+  if(lineCycleActive){
+    stopLineCycle();
+    setStatus('', getTranslatedStatus('lineCycleStopped'));
+  }else{
+    startLineCycle();
+    setStatus('', getTranslatedStatus('lineCycleStarted'));
+  }
+  
+  triggerAnimation(cycleLinesBtn, 'menu-slide-animation');
+  triggerAnimation(canvas, 'glow-animation');
+  createParticles(20, cycleLinesBtn.getBoundingClientRect().left + cycleLinesBtn.offsetWidth/2,
+                        cycleLinesBtn.getBoundingClientRect().top + cycleLinesBtn.offsetHeight/2, '#ff00ff');
+  playAdvancedSound('menu');
+}
+
+function setBgStyleMode(mode){
+  bgStyleMode = mode;
+  applyBgStyle();
+  const styles = {
+    fa: ['نئونی تیره', 'نئونی سفید', 'کهکشانی', 'سه‌بعدی'],
+    en: ['Neon Dark', 'Neon White', 'Galaxy', '3D'],
+    ar: ['نيون داكن', 'نيون أبيض', 'المجرة', 'ثلاثي الأبعاد'],
+    ru: ['Неоновый темный', 'Неоновый белый', 'Галактика', '3D'],
+    ja: ['ネオンダーク', 'ネオン白', '銀河', '3D']
+  };
+  setStatus('', getTranslatedStatus('bgStyleSet', {style: styles[currentLanguage] ? styles[currentLanguage][mode] : styles['en'][mode]}));
+  
+  const button = [bgStyleNeonDarkBtn, bgStyleNeonWhiteBtn, bgStyleGalaxyBtn, bgStyle3DBtn][mode];
+  if (button) {
+    triggerAnimation(button, 'menu-slide-animation');
+    triggerAnimation(document.body, 'rotate-3d');
+    createParticles(25, button.getBoundingClientRect().left + button.offsetWidth/2,
+                          button.getBoundingClientRect().top + button.offsetHeight/2, 
+                          ['#00f5ff', '#ffffff', '#a855f7', '#3b82f6'][mode]);
+    playAdvancedSound('menu');
+  }
+}
+
+function applyLanguageFromSettings() {
+  const selectedLang = languageSelect.value;
+  updatePageLanguage(selectedLang);
+  setStatus('', currentLanguage === 'fa' ? '✅ زبان با موفقیت تغییر کرد' : 
+                      currentLanguage === 'en' ? '✅ Language changed successfully' :
+                      currentLanguage === 'ar' ? '✅ تم تغيير اللغة بنجاح' :
+                      currentLanguage === 'ru' ? '✅ Язык успешно изменен' :
+                      '✅ 言語が正常に変更されました');
+  
+  triggerAnimation(applyLanguageBtn, 'success-bounce-animation');
+  triggerAnimation(document.querySelector('.header'), 'fade-in-up');
+  createParticles(20, applyLanguageBtn.getBoundingClientRect().left + applyLanguageBtn.offsetWidth/2,
+                        applyLanguageBtn.getBoundingClientRect().top + applyLanguageBtn.offsetHeight/2, '#00ff88');
+  playAdvancedSound('select');
+}
+
+// ==================== Event Listeners ====================
+lineBlueBtn.addEventListener('click', function(e) { 
+  createRippleEffect(e);
+  setLineMode(1); 
+});
+lineGreenBtn.addEventListener('click', function(e) { 
+  createRippleEffect(e);
+  setLineMode(2); 
+});
+lineYellowBtn.addEventListener('click', function(e) { 
+  createRippleEffect(e);
+  setLineMode(3); 
+});
+lineRedBtn.addEventListener('click', function(e) { 
+  createRippleEffect(e);
+  setLineMode(4); 
+});
+
+cycleLinesBtn.addEventListener('click', function(e) { 
+  createRippleEffect(e);
+  toggleLineCycle(); 
+});
+
+buyBtn.addEventListener('click', function(e) { 
+  createRippleEffect(e);
+  buyHeart(); 
+});
+guessBtn.addEventListener('click', function(e) { 
+  createRippleEffect(e);
+  makeGuess(); 
+});
+settingsBtn.addEventListener('click', function(e) { 
+  createRippleEffect(e);
+  toggleSettings(); 
+});
+bonusBtn.addEventListener('click', function(e) { 
+  createRippleEffect(e);
+  checkBonus(); 
+});
+restartBtn.addEventListener('click', function(e) { 
+  createRippleEffect(e);
+  restartGame(); 
+});
+rangeBtn.addEventListener('click', function(e) { 
+  createRippleEffect(e);
+  applyRange(); 
+});
+resetScoreBtn.addEventListener('click', function(e) { 
+  createRippleEffect(e);
+  resetScore(); 
+});
+hintBtn.addEventListener('click', function(e) { 
+  createRippleEffect(e);
+  showHint(); 
+});
+clearListBtn.addEventListener('click', function(e) { 
+  createRippleEffect(e);
+  clearList(); 
+});
+
+bgStyleNeonDarkBtn.addEventListener('click', function(e) { 
+  createRippleEffect(e);
+  setBgStyleMode(0); 
+});
+bgStyleNeonWhiteBtn.addEventListener('click', function(e) { 
+  createRippleEffect(e);
+  setBgStyleMode(1); 
+});
+bgStyleGalaxyBtn.addEventListener('click', function(e) { 
+  createRippleEffect(e);
+  setBgStyleMode(2); 
+});
+bgStyle3DBtn.addEventListener('click', function(e) { 
+  createRippleEffect(e);
+  setBgStyleMode(3); 
+});
+
+applyLanguageBtn.addEventListener('click', function(e) { 
+  createRippleEffect(e);
+  applyLanguageFromSettings(); 
+});
+
+guessInput.addEventListener('keydown', (e)=>{
+  if(e.key==='Enter' && !guessBtn.disabled) {
+    createRippleEffect({currentTarget: guessBtn, clientX: guessBtn.getBoundingClientRect().left + guessBtn.offsetWidth/2, 
+                        clientY: guessBtn.getBoundingClientRect().top + guessBtn.offsetHeight/2});
+    makeGuess();
+  }
+});
+
+// اضافه کردن انیمیشن و صدا به کلیک روی دکمه‌های منو
+document.querySelectorAll('.menuBtn').forEach(btn => {
+  btn.addEventListener('click', function(e) {
+    createRippleEffect(e);
+    triggerAnimation(this, 'menu-slide-animation');
+    playAdvancedSound('menu');
+  });
+});
+
+// اضافه کردن انیمیشن و صدا به کلیک روی دکمه‌های اصلی
+document.querySelectorAll('.btn').forEach(btn => {
+  btn.addEventListener('click', function(e) {
+    const id = this.id;
+    if (!id || !['buyBtn', 'guessBtn', 'settingsBtn', 'bonusBtn', 'restartBtn', 'rangeBtn', 'resetScoreBtn', 'applyLanguageBtn'].includes(id)) {
+      playAdvancedSound('click');
+    }
+    
+    if (!this.classList.contains('btn-animate')) {
+      this.classList.add('btn-animate');
+      setTimeout(() => {
+        this.classList.remove('btn-animate');
+      }, 400);
+    }
+  });
+});
+
+// انیمیشن ورود اولیه
+window.addEventListener('load', function() {
+  setTimeout(() => {
+    document.querySelector('.wrap').classList.add('fade-in-up');
+    document.querySelector('.header').classList.add('slide-in-right');
+    
+    // ایجاد ذرات پس‌زمینه
+    createBackgroundParticles();
+  }, 100);
+});
+
+// ایجاد ذرات پس‌زمینه متحرک
+function createBackgroundParticles() {
+  const container = document.getElementById('bgParticle');
+  const particleCount = 30;
+  
+  for (let i = 0; i < particleCount; i++) {
+    const particle = document.createElement('div');
+    particle.className = 'particle';
+    
+    const size = Math.random() * 8 + 2;
+    const x = Math.random() * window.innerWidth;
+    const y = Math.random() * window.innerHeight;
+    const duration = Math.random() * 10 + 10;
+    const delay = Math.random() * 5;
+    
+    particle.style.width = `${size}px`;
+    particle.style.height = `${size}px`;
+    particle.style.background = getRandomColor();
+    particle.style.left = `${x}px`;
+    particle.style.top = `${y}px`;
+    particle.style.opacity = '0.3';
+    particle.style.borderRadius = '50%';
+    particle.style.position = 'absolute';
+    
+    // انیمیشن شناور
+    particle.style.animation = `float ${duration}s ease-in-out infinite`;
+    particle.style.animationDelay = `${delay}s`;
+    
+    container.appendChild(particle);
+  }
+}
+
+document.addEventListener('touchstart',()=>{}, {passive:true});
+
+// ==================== مقداردهی اولیه ====================
+applyBgStyle();
+updateCounts();
+
+// تنظیم زبان انتخابی در dropdown
+if (savedLang) {
+  languageSelect.value = savedLang;
+}
+
+// بارگذاری آخرین امتیاز از localStorage
+if (localStorage.getItem('lastGameScore')) {
+  lastGameScore = parseInt(localStorage.getItem('lastGameScore'));
+}
+</script>
+</body>
+</html>
